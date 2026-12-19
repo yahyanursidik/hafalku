@@ -16,6 +16,12 @@ export class AppError extends Error {
   }
 }
 
+export class DatabaseUnavailable extends AppError {
+  constructor(code: "DATABASE_NOT_CONFIGURED" | "DATABASE_CONFIG_INVALID" | "SERVICE_UNAVAILABLE" = "SERVICE_UNAVAILABLE") {
+    super(code, "Database is unavailable", 503);
+  }
+}
+
 export function toErrorBody(error: unknown, requestId: string): ErrorBody {
   if (error instanceof AppError) {
     return { error: { code: error.code, message: error.message, requestId } };

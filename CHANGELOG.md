@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Memisahkan validasi konfigurasi database dari validasi masukan pengguna. API baca dan pemeriksaan kesehatan memakai koneksi Neon yang sama, termasuk saat integrasi menyediakan nama variabel alternatif.
 - Mengganti nama aplikasi menjadi Hafalan Juz Amma. Setiap halaman memperoleh judul, deskripsi, alamat kanonis, data terstruktur, dan kartu berbagi dengan logo baru. Build juga menghasilkan peta situs, robots.txt, dan ikon layar utama.
 - Memasang logo Hafalan Juz Amma di navigasi dan layar selesai hafalan. Tab peramban memakai favicon empat ukuran dari pemilik aplikasi. Logo Yahya Nursidik tetap tampil sendiri di bagian bawah.
 - Menambahkan pengulangan tiap ayat secara terpisah dari pengulangan seluruh pilihan. Jeda meniru bisa mengikuti panjang ayat, menggunakan durasi tertentu, atau menunggu anak siap. Pemutar menandai giliran anak dan menyediakan tombol untuk menahan waktu atau lanjut lebih awal.

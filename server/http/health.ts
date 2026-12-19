@@ -1,4 +1,4 @@
-import { AppError } from "./errors.js";
+import { DatabaseUnavailable } from "./errors.js";
 
 export type HealthResponse = {
   data: { status: "ok" };
@@ -12,7 +12,8 @@ export async function getHealthResponse(
   try {
     await checkDatabase();
     return { data: { status: "ok" }, meta: { requestId } };
-  } catch {
-    throw new AppError("SERVICE_UNAVAILABLE", "Database is unavailable", 503);
+  } catch (error) {
+    if (error instanceof DatabaseUnavailable) throw error;
+    throw new DatabaseUnavailable();
   }
 }

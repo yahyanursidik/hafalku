@@ -53,6 +53,17 @@ Build memeriksa tipe frontend, konfigurasi, API, dan skrip impor sebelum menghas
 
 Fungsi di [api/v1](api/v1) memakai [handler Fetch Vercel](https://vercel.com/docs/functions/runtimes/node-js). Untuk menjalankan API, siapkan `.env` lokal berdasarkan [.env.example](.env.example) dengan `DATABASE_URL` milik database pengembangan Neon. Rahasia server harus tetap di luar variabel `VITE_*`. Kredensial S3 hanya diperlukan untuk alat unggah audio.
 
+Di Vercel, hubungkan database Neon proyek ini ke lingkungan Production. API membaca nilai pertama yang terisi dari `DATABASE_URL`, `HAFALKU_DATABASE_URL`, `NEON_DATABASE_URL`, `POSTGRES_URL`, `DATABASE_URL_UNPOOLED`, lalu `POSTGRES_URL_NON_POOLING`. Nilai yang tidak valid menghentikan koneksi agar API tidak berpindah database tanpa sengaja. Alat impor dan migrasi tetap memerlukan `DATABASE_URL` eksplisit. Deploy ulang setelah mengubah variabel.
+
+`GET /api/v1/health` menguji hasil `SELECT 1` melalui koneksi yang sama dengan API baca. Jika menerima 503, periksa kode galat berikut.
+
+| Kode | Pemeriksaan |
+| --- | --- |
+| `DATABASE_NOT_CONFIGURED` | Pastikan variabel server terisi untuk lingkungan deploy yang aktif. |
+| `DATABASE_CONFIG_INVALID` | Periksa format URL PostgreSQL dari Neon, termasuk pengguna, host, dan nama database. |
+| `SERVICE_UNAVAILABLE` | Periksa status layanan Neon, jaringan, dan hak akses koneksi. |
+| `QURAN_DATASET_UNAVAILABLE` | Koneksi berhasil, tetapi belum ada versi data aktif. Ikuti alur peninjauan sebelum aktivasi. |
+
 - `npm run db:generate` membandingkan model dengan snapshot Drizzle tanpa koneksi database.
 - `npm run db:migrate` menerapkan migrasi ke database yang ditunjuk `DATABASE_URL`. Drizzle Kit menggunakan driver `pg`, sedangkan API menggunakan Neon HTTP.
 - Endpoint Al-Qur’an hanya menerima GET dan membaca dataset berstatus `ACTIVE`. Tanpa versi aktif, API mengembalikan `503 QURAN_DATASET_UNAVAILABLE`.

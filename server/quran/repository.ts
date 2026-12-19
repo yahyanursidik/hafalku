@@ -1,4 +1,4 @@
-import { getSqlConnection } from "../db/client.js";
+import { readSql as sql } from "../db/client.js";
 
 export type ActiveDataset = { id: string; version: string };
 export type SurahRecord = {
@@ -44,8 +44,6 @@ function numberValue(value: unknown): number {
 }
 
 export function createQuranReadRepository(): QuranReadRepository {
-  const sql = getSqlConnection();
-
   return {
     async getActiveDataset() {
       const rows = (await sql`select id, version from quran_dataset_versions where status = 'ACTIVE' order by activated_at desc nulls last limit 1`) as SqlRows;

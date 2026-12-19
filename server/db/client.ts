@@ -1,30 +1,37 @@
-import { neon } from "@neondatabase/serverless";
-import { sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/neon-http";
-import { loadEnv } from "../config/env.js";
+import { neon, NeonDbError, type NeonQueryFunction } from "@neondatabase/serverless";
+import { loadApiDatabaseUrl, loadEnv } from "../config/env.js";
+import { DatabaseUnavailable } from "../http/errors.js";
 
-type Database = ReturnType<typeof drizzle>;
-type SqlConnection = ReturnType<typeof neon>;
-
-let database: Database | undefined;
-let sqlConnection: SqlConnection | undefined;
-
-export function getSqlConnection(): SqlConnection {
-  if (!sqlConnection) {
-    sqlConnection = neon(loadEnv().DATABASE_URL);
-  }
-
-  return sqlConnection;
+export function getSqlConnection() {
+  return neon(loadEnv().DATABASE_URL);
 }
 
-export function getDatabase(): Database {
-  if (!database) {
-    database = drizzle(getSqlConnection());
-  }
+let apiConnection: NeonQueryFunction<false, false> | undefined;
 
-  return database;
+function getApiConnection() {
+  if (apiConnection) return apiConnection;
+  const url = loadApiDatabaseUrl();
+  try {
+    apiConnection = neon(url, { readOnly: true });
+    return apiConnection;
+  } catch {
+    throw new DatabaseUnavailable("DATABASE_CONFIG_INVALID");
+  }
+}
+
+export async function readSql(parts: TemplateStringsArray, ...params: unknown[]) {
+  const connection = getApiConnection();
+  try {
+    return await connection(parts, ...params);
+  } catch (error) {
+    if (error instanceof NeonDbError && (!error.code || /^(08|28|3D|53|57P0)/.test(error.code))) {
+      throw new DatabaseUnavailable();
+    }
+    throw error;
+  }
 }
 
 export async function checkDatabaseConnection(): Promise<void> {
-  await getDatabase().execute(sql`select 1`);
+  const [row] = await readSql`select 1 as ready`;
+  if (row?.ready !== 1) throw new DatabaseUnavailable();
 }
