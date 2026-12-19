@@ -3,6 +3,7 @@
     "target": "ES2023",
     "lib": ["ES2023"],
     "module": "NodeNext",
+    "resolveJsonModule": true,
     "verbatimModuleSyntax": true,
     "strict": true,
     "noEmit": true,

@@ -10,14 +10,14 @@ type ImportResult = {
   contentHash: string;
 };
 
-function requiredValidReport(report: QuranValidationReport): void {
-  if (!report.valid) {
+function requiredValidReport(dataset: QuranDataset, report: QuranValidationReport): void {
+  if (!report.valid || report.datasetVersion !== dataset.metadata.version || report.contentHash !== dataset.contentHash) {
     throw new Error(`Dataset ${report.datasetVersion} failed validation; import was not attempted`);
   }
 }
 
 export async function importQuranDataset(dataset: QuranDataset, report: QuranValidationReport): Promise<ImportResult> {
-  requiredValidReport(report);
+  requiredValidReport(dataset, report);
 
   const database = getSqlConnection();
   const datasetId = randomUUID();

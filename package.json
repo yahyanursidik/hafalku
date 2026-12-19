@@ -19,6 +19,7 @@
     "test:backend": "vitest run --project backend",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "quran:prepare:juz-amma": "node --import tsx scripts/prepare-juz-amma.mts",
     "quran:import": "node --env-file-if-exists=.env --import tsx server/cli/quran.ts import",
     "quran:validate": "node --import tsx server/cli/quran.ts validate",
     "quran:diff": "node --import tsx server/cli/quran.ts diff",

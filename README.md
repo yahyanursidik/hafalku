@@ -67,7 +67,7 @@ Di Vercel, hubungkan database Neon proyek ini ke lingkungan Production. API memb
 - `npm run db:generate` membandingkan model dengan snapshot Drizzle tanpa koneksi database.
 - `npm run db:migrate` menerapkan migrasi ke database yang ditunjuk `DATABASE_URL`. Drizzle Kit menggunakan driver `pg`, sedangkan API menggunakan Neon HTTP.
 - Endpoint Al-Qur’an hanya menerima GET dan membaca dataset berstatus `ACTIVE`. Tanpa versi aktif, API mengembalikan `503 QURAN_DATASET_UNAVAILABLE`.
-- Repo tidak menyertakan salinan database atau dataset backend 114 surah. Lihat [format dan alur verifikasi dataset](datasets/quran/README.md) sebelum mengimpor data.
+- Untuk menyiapkan versi 37 surah dari data aplikasi, jalankan `npm run quran:prepare:juz-amma -- ./juz-amma-v1.0.0`. Perintah ini bekerja lokal tanpa menulis ke database. Lihat [format dan alur verifikasi dataset](datasets/quran/README.md) sebelum mengimpor data. Validasi umum tetap mensyaratkan 114 surah.
 - `npm run quran:audio:contabo -- --dry-run --source <direktori-mp3>` membuat laporan `*.dry-run.json` terpisah. Status `planned` tidak bisa dipakai untuk memverifikasi waktu ayat.
 
 ## Catatan dependensi

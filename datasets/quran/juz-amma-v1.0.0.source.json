@@ -1,0 +1,196 @@
+{
+  "version": "juz-amma-v1.0.0",
+  "contentHash": "ea437f86d7c6bd80388364817ed070924aed489ac083e334ea0ce915903411e2",
+  "chaptersSource": "https://equran.id/api/v2/surat",
+  "sourceVersion": "equran-v2-juz-amma-2026-09-17",
+  "textHash": "6c24b03b5df33f56ddeaaae17019ae0ca14f2723fb8854a32db97f1ff70a1e1c",
+  "timingHash": "56ea094bcd1725fb9631dbc47c8ff01ba43401e17d94770382bf9c591d23f2d7",
+  "durationSource": "ffprobe format.duration, rounded to the nearest millisecond after SHA-256 verification of each QUL recording.",
+  "chapters": [
+    {
+      "number": 78,
+      "revelationType": "MAKKI",
+      "durationMs": 394895
+    },
+    {
+      "number": 79,
+      "revelationType": "MAKKI",
+      "durationMs": 393746
+    },
+    {
+      "number": 80,
+      "revelationType": "MAKKI",
+      "durationMs": 275437
+    },
+    {
+      "number": 81,
+      "revelationType": "MAKKI",
+      "durationMs": 208747
+    },
+    {
+      "number": 82,
+      "revelationType": "MAKKI",
+      "durationMs": 171653
+    },
+    {
+      "number": 83,
+      "revelationType": "MAKKI",
+      "durationMs": 398448
+    },
+    {
+      "number": 84,
+      "revelationType": "MAKKI",
+      "durationMs": 223480
+    },
+    {
+      "number": 85,
+      "revelationType": "MAKKI",
+      "durationMs": 229592
+    },
+    {
+      "number": 86,
+      "revelationType": "MAKKI",
+      "durationMs": 126931
+    },
+    {
+      "number": 87,
+      "revelationType": "MAKKI",
+      "durationMs": 151277
+    },
+    {
+      "number": 88,
+      "revelationType": "MAKKI",
+      "durationMs": 210889
+    },
+    {
+      "number": 89,
+      "revelationType": "MAKKI",
+      "durationMs": 315509
+    },
+    {
+      "number": 90,
+      "revelationType": "MAKKI",
+      "durationMs": 173534
+    },
+    {
+      "number": 91,
+      "revelationType": "MAKKI",
+      "durationMs": 117266
+    },
+    {
+      "number": 92,
+      "revelationType": "MAKKI",
+      "durationMs": 156240
+    },
+    {
+      "number": 93,
+      "revelationType": "MAKKI",
+      "durationMs": 83254
+    },
+    {
+      "number": 94,
+      "revelationType": "MAKKI",
+      "durationMs": 51751
+    },
+    {
+      "number": 95,
+      "revelationType": "MAKKI",
+      "durationMs": 73563
+    },
+    {
+      "number": 96,
+      "revelationType": "MAKKI",
+      "durationMs": 145321
+    },
+    {
+      "number": 97,
+      "revelationType": "MAKKI",
+      "durationMs": 56009
+    },
+    {
+      "number": 98,
+      "revelationType": "MADANI",
+      "durationMs": 175258
+    },
+    {
+      "number": 99,
+      "revelationType": "MADANI",
+      "durationMs": 77298
+    },
+    {
+      "number": 100,
+      "revelationType": "MAKKI",
+      "durationMs": 83202
+    },
+    {
+      "number": 101,
+      "revelationType": "MAKKI",
+      "durationMs": 79258
+    },
+    {
+      "number": 102,
+      "revelationType": "MAKKI",
+      "durationMs": 63845
+    },
+    {
+      "number": 103,
+      "revelationType": "MAKKI",
+      "durationMs": 29625
+    },
+    {
+      "number": 104,
+      "revelationType": "MAKKI",
+      "durationMs": 68051
+    },
+    {
+      "number": 105,
+      "revelationType": "MAKKI",
+      "durationMs": 46709
+    },
+    {
+      "number": 106,
+      "revelationType": "MAKKI",
+      "durationMs": 40361
+    },
+    {
+      "number": 107,
+      "revelationType": "MAKKI",
+      "durationMs": 56818
+    },
+    {
+      "number": 108,
+      "revelationType": "MAKKI",
+      "durationMs": 22703
+    },
+    {
+      "number": 109,
+      "revelationType": "MAKKI",
+      "durationMs": 54415
+    },
+    {
+      "number": 110,
+      "revelationType": "MADANI",
+      "durationMs": 38350
+    },
+    {
+      "number": 111,
+      "revelationType": "MAKKI",
+      "durationMs": 43444
+    },
+    {
+      "number": 112,
+      "revelationType": "MAKKI",
+      "durationMs": 25158
+    },
+    {
+      "number": 113,
+      "revelationType": "MADANI",
+      "durationMs": 36704
+    },
+    {
+      "number": 114,
+      "revelationType": "MADANI",
+      "durationMs": 46369
+    }
+  ]
+}

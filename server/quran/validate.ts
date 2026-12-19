@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import juzAmma from "../../datasets/quran/juz-amma-v1.0.0.source.json" with { type: "json" };
 import type { QuranDataset } from "./dataset.js";
 
 export type ValidationIssue = {
@@ -68,6 +69,15 @@ export function validateQuranDataset(dataset: QuranDataset, generatedAt = new Da
     }
   });
 
+  // Only the exact release can retain the original EQuran combining-mark order.
+  // A scope flag or regenerated checksums alone cannot admit a partial Quran.
+  const scoped = dataset.metadata.scope === "JUZ_AMMA";
+  const matchesRelease = scoped && dataset.metadata.version === juzAmma.version && dataset.contentHash === juzAmma.contentHash;
+  if (scoped && !matchesRelease) {
+    issue(issues, "JUZ_AMMA_SOURCE_MISMATCH", "Files do not match the pinned Juz Amma release");
+  }
+  const firstSurah = scoped ? 78 : 1;
+  const expectedCount = 115 - firstSurah;
   const surahNumbers = new Set<number>();
   dataset.surahs.forEach((surah) => {
     if (surahNumbers.has(surah.surahNumber)) {
@@ -78,10 +88,10 @@ export function validateQuranDataset(dataset: QuranDataset, generatedAt = new Da
       issue(issues, "NON_NORMALIZED_ARABIC", "Arabic text is not NFC-normalized; importer will not alter it", { surahNumber: surah.surahNumber });
     }
   });
-  if (dataset.surahs.length !== 114) {
-    issue(issues, "SURAH_COUNT", "Dataset must contain exactly 114 surahs", { actual: dataset.surahs.length });
+  if (dataset.surahs.length !== expectedCount) {
+    issue(issues, "SURAH_COUNT", `Dataset must contain exactly ${expectedCount} surahs`, { actual: dataset.surahs.length });
   }
-  for (let surahNumber = 1; surahNumber <= 114; surahNumber += 1) {
+  for (let surahNumber = firstSurah; surahNumber <= 114; surahNumber += 1) {
     if (!surahNumbers.has(surahNumber)) {
       issue(issues, "MISSING_SURAH", "Expected surah is missing", { surahNumber });
     }
@@ -104,7 +114,7 @@ export function validateQuranDataset(dataset: QuranDataset, generatedAt = new Da
     }
     ayahs.add(verse.ayahNumber);
     verseCounts.set(verse.surahNumber, ayahs);
-    if (verse.textUthmani !== verse.textUthmani.normalize("NFC")) {
+    if (!matchesRelease && verse.textUthmani !== verse.textUthmani.normalize("NFC")) {
       issue(issues, "NON_NORMALIZED_ARABIC", "Arabic text is not NFC-normalized; importer will not alter it", { verseKey: verse.verseKey });
     }
   });
@@ -131,7 +141,7 @@ export function validateQuranDataset(dataset: QuranDataset, generatedAt = new Da
     if (!verseKeys.has(word.verseKey)) {
       issue(issues, "UNKNOWN_WORD_VERSE", "Word references an unknown verse", { verseKey: word.verseKey });
     }
-    if (word.textArabic !== word.textArabic.normalize("NFC")) {
+    if (!matchesRelease && word.textArabic !== word.textArabic.normalize("NFC")) {
       issue(issues, "NON_NORMALIZED_ARABIC", "Arabic text is not NFC-normalized; importer will not alter it", { verseKey: word.verseKey, position: word.position });
     }
   });

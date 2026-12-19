@@ -8,6 +8,7 @@ const verseKeySchema = z.string().regex(/^\d{1,3}:\d{1,3}$/);
 
 const metadataSchema = z.object({
   version: z.string().min(1),
+  scope: z.literal("JUZ_AMMA").optional(),
   sourceName: z.string().min(1),
   sourceVersion: z.string().min(1).optional(),
 });
@@ -94,11 +95,6 @@ export const requiredDatasetFiles = [
   "SHA256SUMS",
 ] as const;
 
-async function readJsonFile(directory: string, fileName: string): Promise<unknown> {
-  const content = await readFile(join(directory, fileName), "utf8");
-  return JSON.parse(content) as unknown;
-}
-
 function parseChecksums(rawChecksums: string): Map<string, string> {
   const parsed = new Map<string, string>();
 
@@ -146,13 +142,15 @@ export async function loadQuranDataset(datasetDirectory: string): Promise<QuranD
   }
 
   const checksums = parseChecksums(fileBytes.get("SHA256SUMS")!.toString("utf8"));
-  const metadata = metadataSchema.parse(await readJsonFile(directory, "metadata.json"));
-  const surahs = z.array(surahSchema).parse(await readJsonFile(directory, "surahs.json"));
-  const verses = z.array(verseSchema).parse(await readJsonFile(directory, "verses.json"));
-  const words = z.array(wordSchema).parse(await readJsonFile(directory, "words.json"));
-  const translations = translationFileSchema.parse(await readJsonFile(directory, "translations-id.json"));
-  const transliterations = transliterationFileSchema.parse(await readJsonFile(directory, "transliterations-id.json"));
-  const audio = fileBytes.has("audio.json") ? audioFileSchema.parse(await readJsonFile(directory, "audio.json")) : [];
+  // Parse the same bytes used for the checksums and the review hash.
+  const parse = (fileName: string): unknown => JSON.parse(fileBytes.get(fileName)!.toString("utf8"));
+  const metadata = metadataSchema.parse(parse("metadata.json"));
+  const surahs = z.array(surahSchema).parse(parse("surahs.json"));
+  const verses = z.array(verseSchema).parse(parse("verses.json"));
+  const words = z.array(wordSchema).parse(parse("words.json"));
+  const translations = translationFileSchema.parse(parse("translations-id.json"));
+  const transliterations = transliterationFileSchema.parse(parse("transliterations-id.json"));
+  const audio = fileBytes.has("audio.json") ? audioFileSchema.parse(parse("audio.json")) : [];
 
   return {
     directory,

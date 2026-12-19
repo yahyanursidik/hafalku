@@ -16,6 +16,23 @@ datasets/quran/v1.0.0/
 
 `metadata.json` requires `version`, `sourceName`, and optional `sourceVersion`.
 
+### Juz Amma edition for the read API
+
+The default validator requires 114 surahs. The separate `JUZ_AMMA` scope accepts only the release identified by the version and SHA-256 in [the source manifest](juz-amma-v1.0.0.source.json). It covers surahs 78–114, with 564 verses and 2,308 timed words. The source text, Latin transliterations and Indonesian translations come from the same EQuran.id files as the player. The manifest records the chapter metadata source and durations of the verified QUL recordings.
+
+Prepare the release offline in a new directory. The command refuses to overwrite an existing directory.
+
+```sh
+npm run quran:prepare:juz-amma -- ./juz-amma-v1.0.0
+npm run quran:validate -- --dataset ./juz-amma-v1.0.0 --report ./validation.json
+```
+
+The release preserves the exact Unicode sequence of every source verse, including combining marks that differ from NFC. Standalone recitation signs stay in the verse and do not consume a word position. At each surah's final verse the API end time is limited to the actual MP3 duration. The original timestamps and recordings remain unchanged.
+
+Compare all files and the content hash with the review copy before import. Import creates a pending version and pending transliterations. A human reviewer must approve the content, including transliterations and audio mappings, before verification and explicit activation. Preparation and validation never contact the database.
+
+### File format
+
 `surahs.json` contains an array of objects with `surahNumber`, `nameAr`, `nameId`, `ayahCount`, and `revelationType` (`MAKKI` or `MADANI`).
 
 `verses.json` contains an array of objects with `verseKey` (`surah:ayah`), `surahNumber`, `ayahNumber`, `textUthmani`, and optional `textImlaei`.
