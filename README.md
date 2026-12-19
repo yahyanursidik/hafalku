@@ -17,7 +17,7 @@ Vite menampilkan alamat lokal di terminal. Beranda, halaman hijaiyah, permainan,
 
 Nama **Hafalan Juz Amma**, judul, dan deskripsi halaman dikelola di [src/lib/site.ts](src/lib/site.ts). Saat build, [plugin Vite](build/sitePlugin.ts) menghasilkan beranda, daftar surah, hijaiyah, permainan, dan 37 halaman surah. Setiap berkas HTML sudah memuat tautan kanonis, Open Graph, Twitter Card, dan data terstruktur JSON-LD sebelum JavaScript berjalan. Kartu berbagi memakai [logo di tengah ilustrasi](public/brand/hafalan-juz-amma-share.jpg) agar terbaca dalam potongan lebar maupun persegi.
 
-Alamat publik mengikuti `VITE_SITE_URL` jika diisi, lalu `VERCEL_PROJECT_PRODUCTION_URL` di Vercel. Nilai bawaan lokal adalah `https://hafalku.vercel.app`. Jika domain berganti, isi `VITE_SITE_URL` dengan alamat HTTPS tanpa jalur dan jalankan build kembali. Alamat ini juga dipakai di `/sitemap.xml` dan `/robots.txt`. Pengaturan `cleanUrls` di [vercel.json](vercel.json) mempertahankan URL tanpa akhiran `.html`.
+Alamat publik bawaan adalah `https://hafalku.vercel.app`, termasuk saat Vercel memilih alias lain untuk proyek ini. Jika domain berganti, pastikan domain baru bisa diakses publik, isi `VITE_SITE_URL` dengan alamat HTTPS tanpa jalur dan jalankan build kembali. Alamat ini juga dipakai di `/sitemap.xml` dan `/robots.txt`. Pengaturan `cleanUrls` di [vercel.json](vercel.json) mempertahankan URL tanpa akhiran `.html`.
 
 Setelah publikasi, periksa sumber halaman `/surah/112?dari=2&sampai=3`. Judulnya harus memuat Al-Ikhlas, alamat kanonis berakhir dengan `/surah/112`, dan URL `og:image` harus bisa dibuka tanpa login. Anak yang membuka tautan tetap masuk ke latihan ayat 2–3.
 

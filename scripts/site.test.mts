@@ -15,9 +15,12 @@ it("ships a lightweight 1200 × 630 social card and three matching home screen i
   }
 });
 
-it("builds a complete, shareable HTML head and matching sitemap for every route", async () => {
-  const origin = "https://belajar.example";
-  vi.stubEnv("VITE_SITE_URL", origin + "/");
+it.each([
+  ["", "https://hafalku.vercel.app"],
+  ["https://belajar.example/", "https://belajar.example"],
+])("builds every page and the sitemap with the approved origin when VITE_SITE_URL is '%s'", async (override, origin) => {
+  vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "another-alias.example");
+  vi.stubEnv("VITE_SITE_URL", override);
   try {
     const output = await build({ logLevel: "silent", build: { write: false } });
     if (!("output" in output)) throw new Error("Expected a single static client build.");

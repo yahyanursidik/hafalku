@@ -3,8 +3,8 @@ import juzAmma from "../src/features/quran/fixtures/juz-amma.equran.json" with {
 import { type Page, pageFor, pageMetadata, pages, siteName } from "../src/lib/site.ts";
 
 function publicOrigin(override?: string) {
-  const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL || "hafalku.vercel.app";
-  const url = new URL(override?.trim() || "https://" + productionDomain);
+  // An automatically selected Vercel alias may not be reachable by link preview clients.
+  const url = new URL(override?.trim() || "https://hafalku.vercel.app");
   if (url.protocol !== "https:" || url.pathname !== "/" || url.search || url.hash || url.username || url.password) {
     throw new Error("VITE_SITE_URL harus berupa alamat HTTPS tanpa jalur, parameter, atau kredensial.");
   }
