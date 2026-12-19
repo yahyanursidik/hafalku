@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
-import { JUZ_AMMA_SURAH_NUMBERS, type AudioUploadManifest } from "./contabo";
+import { JUZ_AMMA_SURAH_NUMBERS } from "./contabo.js";
 
 const QUL_RECITATION_ID = 6;
 const QUL_AUDIO_PREFIX = "https://audio-cdn.tarteel.ai/quran/surah/husary/murattal/mp3/";
@@ -21,25 +21,29 @@ const audioManifestSchema = z.object({
   scope: z.literal("Juz Amma (78-114)"),
   reciter: z.object({ name: z.string(), riwayah: z.string(), style: z.string(), source: z.string(), licenseNote: z.string() }),
   files: z.array(z.object({
-    surahNumber: z.number().int().min(78).max(114),
-    publicUrl: z.string().url(),
+    surahNumber: z.int().min(78).max(114),
+    publicUrl: z.url(),
     checksumSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    status: z.enum(["uploaded", "skipped"]).optional(),
   })),
 });
 
 const qulSurahSchema = z.record(z.string(), z.object({
-  surah_number: z.number().int().min(1).max(114),
-  audio_url: z.string().url(),
+  surah_number: z.int().min(1).max(114),
+  audio_url: z.url(),
   duration: z.number().positive(),
 }));
 
+// QUL supplies [one-based word, from ms, to ms] in the full surah timeline.
+const wordSegments = z.array(z.tuple([z.int().positive(), z.int().nonnegative(), z.int().positive()])).min(1);
+
 const qulSegmentsSchema = z.record(z.string().regex(/^\d{1,3}:\d{1,3}$/), z.object({
-  timestamp_from: z.number().int().nonnegative().optional(),
-  timestamp_to: z.number().int().positive().optional(),
-  time_from: z.number().int().nonnegative().optional(),
-  time_to: z.number().int().positive().optional(),
-  duration_ms: z.number().int().positive().optional(),
-  segments: z.array(z.tuple([z.number().int().positive(), z.number().int().nonnegative(), z.number().int().positive()])).optional(),
+  timestamp_from: z.int().nonnegative().optional(),
+  timestamp_to: z.int().positive().optional(),
+  time_from: z.int().nonnegative().optional(),
+  time_to: z.int().positive().optional(),
+  duration_ms: z.int().positive().optional(),
+  segments: wordSegments.optional(),
 }).transform((timing, context) => {
   const timestampFrom = timing.timestamp_from ?? timing.time_from;
   const timestampTo = timing.timestamp_to ?? timing.time_to;
@@ -47,21 +51,30 @@ const qulSegmentsSchema = z.record(z.string().regex(/^\d{1,3}:\d{1,3}$/), z.obje
     context.addIssue({ code: "custom", message: "Each QUL timing requires timestamp_from/timestamp_to or time_from/time_to." });
     return z.NEVER;
   }
-  return { timestamp_from: timestampFrom, timestamp_to: timestampTo };
+  return { timestamp_from: timestampFrom, timestamp_to: timestampTo, segments: timing.segments };
 }));
 
 export const verifiedVerseAudioTimingSchema = z.object({
   verseKey: z.string().regex(/^\d{1,3}:\d{1,3}$/),
-  source: z.string().url(),
-  startMs: z.number().int().nonnegative(),
-  endMs: z.number().int().positive(),
+  source: z.url(),
+  startMs: z.int().nonnegative(),
+  endMs: z.int().positive(),
+  segments: wordSegments.optional(),
+}).superRefine(({ verseKey, startMs, endMs, segments }, ctx) => {
+  let previous = startMs;
+  segments?.forEach(([word, from, to], index) => {
+    if (word !== index + 1 || from < previous || from >= to || to > endMs) {
+      ctx.addIssue({ code: "custom", message: "Invalid word timing in " + verseKey, path: ["segments", index] });
+    }
+    previous = to;
+  });
 });
 
 export const verifiedAudioTimingManifestSchema = z.object({
   manifestVersion: z.literal(1),
   status: z.literal("VERIFIED"),
   scope: z.literal("Juz Amma (78-114)"),
-  generatedAt: z.string().datetime(),
+  generatedAt: z.iso.datetime(),
   contentHashSha256: z.string().regex(/^[a-f0-9]{64}$/),
   reciter: z.object({
     name: z.literal("Mahmoud Khalil Al Hosary"),
@@ -108,7 +121,8 @@ function assertQulAudioUrl(surahNumber: number, audioUrl: string) {
 }
 
 function contentHash(entries: z.infer<typeof verifiedVerseAudioTimingSchema>[]): string {
-  const canonical = entries.map((entry) => [entry.verseKey, entry.source, entry.startMs, entry.endMs]);
+  const canonical = entries.map(({ verseKey, source, startMs, endMs, segments }) =>
+    segments ? [verseKey, source, startMs, endMs, segments] : [verseKey, source, startMs, endMs]);
   return createHash("sha256").update(JSON.stringify(canonical)).digest("hex");
 }
 
@@ -126,7 +140,7 @@ export async function createVerifiedJuzAmmaAudioTimingManifest(options: {
   ]);
   const surahs = qulSurahSchema.parse(rawSurahs);
   const segments = qulSegmentsSchema.parse(rawSegments);
-  const audioManifest = audioManifestSchema.parse(rawAudioManifest) as Pick<AudioUploadManifest, "manifestVersion" | "scope" | "reciter" | "files">;
+  const audioManifest = audioManifestSchema.parse(rawAudioManifest);
   const referenceChecksums = await checksumsForDirectory(options.referenceAudioDirectory);
   const audioBySurah = new Map(audioManifest.files.map((file) => [file.surahNumber, file]));
 
@@ -164,6 +178,7 @@ export async function createVerifiedJuzAmmaAudioTimingManifest(options: {
         source: uploadedAudio.publicUrl,
         startMs: timing.timestamp_from,
         endMs: timing.timestamp_to,
+        segments: timing.segments,
       }));
     }
   }

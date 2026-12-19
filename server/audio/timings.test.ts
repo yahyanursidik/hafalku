@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect } from "vitest";
-import { JUZ_AMMA_SURAH_NUMBERS } from "./contabo";
-import { createVerifiedJuzAmmaAudioTimingManifest } from "./timings";
+import { JUZ_AMMA_SURAH_NUMBERS } from "./contabo.js";
+import { createVerifiedJuzAmmaAudioTimingManifest, verifiedVerseAudioTimingSchema } from "./timings.js";
 
 const ayahCounts: Record<number, number> = {
   78: 40, 79: 46, 80: 42, 81: 29, 82: 19, 83: 36, 84: 25, 85: 22, 86: 17,
@@ -14,7 +14,7 @@ const ayahCounts: Record<number, number> = {
   114: 6,
 };
 
-async function fixtureDirectory() {
+async function fixtureDirectory(status?: "planned" | "uploaded" | "skipped") {
   const directory = await mkdtemp(join(tmpdir(), "hafalku-timing-"));
   const audioDirectory = join(directory, "reference-audio");
   await mkdir(audioDirectory);
@@ -24,6 +24,7 @@ async function fixtureDirectory() {
     await writeFile(join(audioDirectory, fileName), bytes);
     return {
       surahNumber,
+      status,
       publicUrl: `https://audio.example.test/husary/${fileName}`,
       checksumSha256: createHash("sha256").update(bytes).digest("hex"),
     };
@@ -41,6 +42,7 @@ async function fixtureDirectory() {
       segments[`${surahNumber}:${ayahNumber}`] = { timestamp_from: ayahNumber * 10, timestamp_to: ayahNumber * 10 + 5 };
     }
   });
+  segments["112:1"] = { timestamp_from: 10, timestamp_to: 15, segments: [[1, 10, 12], [2, 13, 15]] };
   const surahJsonPath = join(directory, "surah.json");
   const segmentsJsonPath = join(directory, "segments.json");
   const audioManifestPath = join(directory, "audio-manifest.json");
@@ -59,7 +61,7 @@ async function fixtureDirectory() {
 
 describe("QUL timing activation", () => {
   it("emits a complete, verified verse timing manifest only for byte-identical audio", async () => {
-    const fixture = await fixtureDirectory();
+    const fixture = await fixtureDirectory("uploaded");
     const manifest = await createVerifiedJuzAmmaAudioTimingManifest({
       surahJsonPath: fixture.surahJsonPath,
       segmentsJsonPath: fixture.segmentsJsonPath,
@@ -69,7 +71,29 @@ describe("QUL timing activation", () => {
     });
     expect(manifest.status).toBe("VERIFIED");
     expect(manifest.entries).toHaveLength(564);
-    expect(manifest.entries.find((entry) => entry.verseKey === "112:1")).toMatchObject({ startMs: 10, endMs: 15 });
+    expect(manifest.entries.find((entry) => entry.verseKey === "112:1")).toMatchObject({
+      startMs: 10, endMs: 15, segments: [[1, 10, 12], [2, 13, 15]],
+    });
+  });
+
+  it("rejects missing word numbers, overlap, empty and out-of-verse intervals", () => {
+    const entry = { verseKey: "112:1", source: "https://audio.example.test/112.mp3", startMs: 10, endMs: 15 };
+    for (const segments of [
+      [[1, 10, 12], [3, 12, 15]], [[1, 10, 13], [2, 12, 15]],
+      [[1, 11, 11]], [[1, 9, 12]], [[1, 12, 16]], [],
+    ]) {
+      expect(verifiedVerseAudioTimingSchema.safeParse({ ...entry, segments }).success).toBe(false);
+    }
+  });
+
+  it("rejects a dry-run manifest even when local audio checksums match", async () => {
+    const fixture = await fixtureDirectory("planned");
+    await expect(createVerifiedJuzAmmaAudioTimingManifest({
+      surahJsonPath: fixture.surahJsonPath,
+      segmentsJsonPath: fixture.segmentsJsonPath,
+      referenceAudioDirectory: fixture.audioDirectory,
+      contaboAudioManifestPath: fixture.audioManifestPath,
+    })).rejects.toThrow(/status/);
   });
 
   it("refuses to activate timestamps for a different MP3 recording", async () => {

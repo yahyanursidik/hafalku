@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { getSqlConnection } from "../db/client";
-import { hashContent, type QuranDataset } from "./dataset";
-import type { QuranValidationReport } from "./validate";
+import { getSqlConnection } from "../db/client.js";
+import { hashContent, type QuranDataset } from "./dataset.js";
+import type { QuranValidationReport } from "./validate.js";
 
 type ImportResult = {
   datasetVersion: string;

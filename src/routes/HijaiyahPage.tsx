@@ -1,101 +1,96 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
+import { Icon } from "../components/Icon";
 import { hijaiyahLetters, hijaiyahSources } from "../features/hijaiyah/letters";
+import { useCue } from "../lib/audio";
 
-// Visual aids only: these colors do not classify makhraj or tajweed rules.
-const letterTones = ["rose", "sky", "sand", "mint"] as const;
+const tones = ["rose", "sky", "sand", "mint"];
 
 export function HijaiyahPage() {
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const detailPanel = useRef<HTMLElement>(null);
-  const detailHeading = useRef<HTMLHeadingElement>(null);
-  const focusDetail = useRef(false);
-  const letter = hijaiyahLetters[selectedIndex];
+  const [index, setIndex] = useState(0);
+  const panel = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moveFocus = useRef(false);
+  const letter = hijaiyahLetters[index];
+  const cue = useCue();
+  const last = index === hijaiyahLetters.length - 1;
+
+  function showDetail() {
+    panel.current?.scrollIntoView?.({ block: "nearest" });
+    heading.current?.focus({ preventScroll: true });
+  }
 
   useEffect(() => {
-    if (focusDetail.current) {
-      detailPanel.current?.scrollIntoView?.({ block: "start", behavior: "auto" });
-      detailHeading.current?.focus({ preventScroll: true });
-      focusDetail.current = false;
-    }
-  }, [selectedIndex]);
+    if (moveFocus.current) showDetail();
+    moveFocus.current = false;
+  }, [index]);
 
-  function selectLetter(index: number) {
-    if (index === selectedIndex) {
-      detailPanel.current?.scrollIntoView?.({ block: "start", behavior: "auto" });
-      detailHeading.current?.focus({ preventScroll: true });
-      return;
-    }
-    focusDetail.current = true;
-    setSelectedIndex(index);
+  function select(next: number, fromGrid = false) {
+    cue.play("huruf/" + hijaiyahLetters[next].id);
+    if (fromGrid && index === next) showDetail();
+    moveFocus.current = fromGrid && index !== next;
+    setIndex(next);
+  }
+
+  function tiles(kind: "letter" | "extra") {
+    return (
+      <div className="alphabet" dir="rtl">
+        {hijaiyahLetters.map((item, i) => item.kind === kind && (
+          <button className="hijaiyah-letter-button" data-tone={tones[i % tones.length]} key={item.id}
+            type="button" aria-label={"Pelajari " + item.name} aria-pressed={index === i} aria-controls="letter-detail"
+            onClick={() => select(i, true)}>
+            <span className="hijaiyah-tile-glyph glyph" lang="ar">{item.glyph}</span>
+            <span className="hijaiyah-tile-label" dir="ltr">{item.name}</span>
+            {index === i && <Icon name="check" />}
+          </button>
+        ))}
+      </div>
+    );
   }
 
   return (
-    <main className="page hijaiyah-page" aria-labelledby="hijaiyah-title">
-      <header className="hijaiyah-heading">
-        <h1 id="hijaiyah-title">Yuk, kenali hijaiyah.</h1>
-        <p>Pilih huruf, lihat bentuknya, lalu ucapkan namanya bersama guru atau orang tua.</p>
+    <main className="wrap" aria-labelledby="hijaiyah-title" tabIndex={-1}>
+      <header className="page-heading choice-1">
+        <span className="spot" aria-hidden="true" />
+        <div><h1 id="hijaiyah-title">Huruf hijaiyah</h1>
+          <p>Ketuk satu huruf, lalu tirukan namanya.</p></div>
       </header>
-
-      <div className="hijaiyah-workbook">
-        <section className="hijaiyah-detail" data-tone={letterTones[selectedIndex % letterTones.length]} aria-labelledby="letter-title" id="hijaiyah-detail" ref={detailPanel}>
-          <p className="hijaiyah-position" role="status">Kartu {selectedIndex + 1} dari {hijaiyahLetters.length}</p>
-          <span className="hijaiyah-hero-letter" lang="ar" dir="rtl">{letter.glyph}</span>
-          <h2 id="letter-title" ref={detailHeading} tabIndex={-1}>{letter.name}</h2>
-          <dl className="hijaiyah-pronunciation">
-            <div><dt>Nama dalam Arab</dt><dd lang="ar" dir="rtl">{letter.nameArabic}</dd></div>
-            <div><dt>Pelafalan nama (Latin)</dt><dd>{letter.pronunciationLatin}</dd></div>
-          </dl>
-          <p className="hijaiyah-explanation">{letter.explanation}</p>
-          <p className="hijaiyah-name-hint">Ini nama huruf. Saat membaca kata, bunyinya mengikuti harakat.</p>
-          <div className="hijaiyah-step-controls">
-            <button type="button" disabled={selectedIndex === 0} onClick={() => setSelectedIndex(selectedIndex - 1)}>
-              <span aria-hidden="true">←</span> Sebelumnya
-            </button>
-            <button type="button" className="hijaiyah-next" disabled={selectedIndex === hijaiyahLetters.length - 1} onClick={() => setSelectedIndex(selectedIndex + 1)}>
-              Berikutnya <span aria-hidden="true">→</span>
-            </button>
+      <div className="workbook">
+        <section className="letter-detail" data-tone={tones[index % tones.length]} aria-labelledby="letter-title" id="letter-detail" ref={panel}>
+          <p role="status">Kartu {index + 1} dari {hijaiyahLetters.length}</p>
+          <div className="letter-controls">
+            <button type="button" className="round" aria-label="Sebelumnya" disabled={index === 0} onClick={() => select(index - 1)}><Icon name="back" /></button>
+            <span className="letter-large glyph" lang="ar" dir="rtl">{letter.glyph}</span>
+            <button type="button" className="round" aria-label="Berikutnya" disabled={last} onClick={() => select(index + 1)}><Icon name="next" /></button>
           </div>
-          {selectedIndex === hijaiyahLetters.length - 1 && <button className="hijaiyah-restart" type="button" onClick={() => selectLetter(0)}>Kembali ke Alif</button>}
-          <a className="hijaiyah-picker-link" href="#hijaiyah-choices">Pilih huruf lain <span aria-hidden="true">↓</span></a>
+          <h2 id="letter-title" tabIndex={-1} ref={heading}>{letter.name}</h2>
+          <p className="pronunciation">
+            <span lang="ar" dir="rtl">{letter.nameArabic}</span>
+            {letter.pronunciationLatin !== letter.name && <span>{letter.pronunciationLatin}</span>}
+          </p>
+          <button type="button" className="primary" onClick={() => select(index)}>
+            <Icon name="sound" />Dengar {letter.name}
+          </button>
+          {cue.error && <p role="alert">Suara belum terdengar. Coba lagi bersama pendamping.</p>}
+          <p className="letter-hint">{letter.explanation}</p>
+          {last && <button type="button" className="text-link" onClick={() => select(0)}><Icon name="again" />Kembali ke Alif</button>}
         </section>
-
-        <section className="hijaiyah-choices" id="hijaiyah-choices" aria-labelledby="hijaiyah-choices-title">
-          <h2 id="hijaiyah-choices-title">Pilih hurufnya</h2>
-          <p>28 huruf dasar. Mulai dari kanan, lalu ke kiri.</p>
-          <div className="hijaiyah-letter-grid" dir="rtl">
-            {hijaiyahLetters.filter((item) => item.kind === "letter").map((item, index) => (
-              <button className="hijaiyah-letter-button" data-tone={letterTones[index % letterTones.length]} key={item.id} type="button" aria-label={`Pelajari ${item.name}`} aria-pressed={selectedIndex === index} aria-controls="hijaiyah-detail" onClick={() => selectLetter(index)}>
-                <span className="hijaiyah-tile-glyph" lang="ar">{item.glyph}</span><span className="hijaiyah-tile-label" dir="ltr">{item.name}</span>
-                {selectedIndex === index && <span className="hijaiyah-selected-mark" aria-hidden="true">✓</span>}
-              </button>
-            ))}
-          </div>
-          <h3>Kenali juga</h3>
-          <p>Hamzah dan gabungan Lam-alif.</p>
-          <div className="hijaiyah-letter-grid hijaiyah-extra-grid" dir="rtl">
-            {hijaiyahLetters.map((item, index) => item.kind === "extra" && (
-              <button className="hijaiyah-letter-button" data-tone={letterTones[index % letterTones.length]} key={item.id} type="button" aria-label={`Pelajari ${item.name}`} aria-pressed={selectedIndex === index} aria-controls="hijaiyah-detail" onClick={() => selectLetter(index)}>
-                <span className="hijaiyah-tile-glyph" lang="ar">{item.glyph}</span><span className="hijaiyah-tile-label" dir="ltr">{item.name}</span>
-                {selectedIndex === index && <span className="hijaiyah-selected-mark" aria-hidden="true">✓</span>}
-              </button>
-            ))}
-          </div>
+        <section aria-labelledby="pick-letter">
+          <h2 id="pick-letter">Pilih hurufnya</h2>
+          <p>Mulai dari kanan, lalu ke kiri.</p>
+          {tiles("letter")}
+          <h3>Hamzah dan Lam-alif</h3>
+          {tiles("extra")}
+          <Link className="text-link" to="/bermain?jenis=huruf"><Icon name="game" />Main tebak huruf <Icon name="next" /></Link>
         </section>
       </div>
-
-      <aside className="hijaiyah-guide" aria-label="Panduan pendamping">
-        <h2>Latihan kecil, bersama-sama.</h2>
-        <p>Kenali beberapa huruf dulu. Lihat titiknya, ucapkan namanya, lalu coba pilih lagi. Latin hanya membantu; bunyi Arab tetap perlu dicontohkan oleh guru.</p>
-        <details>
-          <summary>Sumber materi dan catatan pelafalan</summary>
-          <p>Ejaan Latin disederhanakan untuk pembaca Indonesia. Huruf ganda seperti aa dan ii membantu menandai vokal panjang dalam nama huruf, bukan aturan panjang bacaan ayat.</p>
-          <p>Warna kartu hanya membantu melihat dan memilih huruf. Warna tidak menunjukkan kelompok makhraj atau aturan tajwid.</p>
-          <ul>{hijaiyahSources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} <span aria-hidden="true">↗</span></a></li>)}</ul>
-          <p>Materi ini pengenalan nama dan bentuk huruf, bukan panduan lengkap makhraj atau tajwid. Belum tersedia audio pelafalan di halaman ini.</p>
-        </details>
-        <Link className="hijaiyah-surah-link" to="/surah">Lihat surah Juz Amma <span aria-hidden="true">→</span></Link>
-      </aside>
+      <details className="notes">
+        <summary>Sumber materi dan catatan pelafalan</summary>
+        <p>Suara sintetis di sini memperkenalkan nama huruf. Bunyi huruf dalam kata mengikuti harakat. Minta guru mencontohkan cara mengucapkannya, khususnya untuk dua huruf Ha.</p>
+        <p>Huruf ganda seperti aa dan ii membantu menandai vokal panjang dalam nama huruf. Warna tidak menunjukkan kelompok makhraj atau aturan tajwid.</p>
+        <ul>{hijaiyahSources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul>
+        <Link to="/surah">Lihat surah Juz Amma</Link>
+      </details>
     </main>
   );
 }

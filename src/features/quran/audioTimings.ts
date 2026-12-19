@@ -6,6 +6,7 @@ type TimingEntry = {
   source: string;
   startMs: number;
   endMs: number;
+  segments?: number[][];
 };
 
 type TimingManifest = {
@@ -19,7 +20,10 @@ const verifiedAudioByVerse = new Map<string, VerseAudio>(
   manifest.status === "VERIFIED"
     ? manifest.entries
       .filter((entry) => entry.startMs >= 0 && entry.endMs > entry.startMs)
-      .map((entry) => [entry.verseKey, { source: entry.source, startMs: entry.startMs, endMs: entry.endMs }])
+      .map(({ verseKey, source, startMs, endMs, segments }) => [
+        verseKey,
+        { source, startMs, endMs, segments: segments?.map(([, from, to]) => ({ startMs: from, endMs: to })) },
+      ])
     : [],
 );
 

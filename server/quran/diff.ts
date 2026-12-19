@@ -1,4 +1,4 @@
-import type { QuranDataset } from "./dataset";
+import type { QuranDataset } from "./dataset.js";
 
 export type DatasetDiff = {
   fromVersion: string;

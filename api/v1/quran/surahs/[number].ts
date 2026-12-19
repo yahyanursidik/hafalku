@@ -1,10 +1,7 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { respondToQuranGet, requireRouteValue } from "../../../../server/quran/http";
-import { createQuranReadRepository } from "../../../../server/quran/repository";
-import { getSurah } from "../../../../server/quran/read";
+import { createGetHandler } from "../../../../server/http/get.js";
+import { getSurah } from "../../../../server/quran/read.js";
+import { createQuranReadRepository } from "../../../../server/quran/repository.js";
 
-export default async function handler(request: VercelRequest, response: VercelResponse) {
-  await respondToQuranGet(request, response, "/api/v1/quran/surahs/:number", () =>
-    getSurah(createQuranReadRepository(), requireRouteValue(request, "number")),
-  );
-}
+export default createGetHandler("/api/v1/quran/surahs/:number", ({ param }) =>
+  getSurah(createQuranReadRepository(), param("number")),
+);

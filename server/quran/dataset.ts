@@ -13,24 +13,24 @@ const metadataSchema = z.object({
 });
 
 const surahSchema = z.object({
-  surahNumber: z.number().int().positive(),
+  surahNumber: z.int().positive(),
   nameAr: z.string().min(1),
   nameId: z.string().min(1),
-  ayahCount: z.number().int().positive(),
+  ayahCount: z.int().positive(),
   revelationType: revelationTypeSchema,
 });
 
 const verseSchema = z.object({
   verseKey: verseKeySchema,
-  surahNumber: z.number().int().positive(),
-  ayahNumber: z.number().int().positive(),
+  surahNumber: z.int().positive(),
+  ayahNumber: z.int().positive(),
   textUthmani: z.string().min(1),
   textImlaei: z.string().min(1).optional(),
 });
 
 const wordSchema = z.object({
   verseKey: verseKeySchema,
-  position: z.number().int().positive(),
+  position: z.int().positive(),
   textArabic: z.string().min(1),
 });
 
@@ -53,10 +53,10 @@ const transliterationFileSchema = z.object({
 const audioEntrySchema = z.object({
     verseKey: verseKeySchema,
     reciter: z.object({ name: z.string().min(1), source: z.string().min(1), licenseNote: z.string().min(1) }),
-    assetUrl: z.string().url(),
-    durationMs: z.number().int().positive(),
-    startMs: z.number().int().nonnegative().optional(),
-    endMs: z.number().int().positive().optional(),
+    assetUrl: z.url(),
+    durationMs: z.int().positive(),
+    startMs: z.int().nonnegative().optional(),
+    endMs: z.int().positive().optional(),
     checksum: z.string().min(1),
   }).superRefine((audio, context) => {
     if ((audio.startMs === undefined) !== (audio.endMs === undefined)) {

@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import type { QuranValidationReport } from "./validate";
+import type { QuranValidationReport } from "./validate.js";
 
 export async function writeValidationReport(outputPath: string, report: QuranValidationReport): Promise<string> {
   const resolvedOutputPath = resolve(outputPath);

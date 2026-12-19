@@ -1,4 +1,4 @@
-import { getSqlConnection } from "../db/client";
+import { getSqlConnection } from "../db/client.js";
 
 export type ActiveDataset = { id: string; version: string };
 export type SurahRecord = {

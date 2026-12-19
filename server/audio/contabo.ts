@@ -3,7 +3,7 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { z } from "zod";
-import { loadObjectStorageEnv, type ObjectStorageEnv } from "../config/env";
+import { loadObjectStorageEnv, type ObjectStorageEnv } from "../config/env.js";
 
 export const JUZ_AMMA_SURAH_NUMBERS = Array.from({ length: 37 }, (_, index) => index + 78);
 const reciter = "Mahmoud Khalil Al Hosary";
@@ -13,13 +13,13 @@ const defaultSource = "Way2Quran";
 const defaultLicenseNote = "Educational and non-commercial use with attribution to Way2Quran and Mahmoud Khalil Al Hosary; do not redistribute beyond the confirmed permission scope.";
 
 const uploadedAudioSchema = z.object({
-  surahNumber: z.number().int().min(78).max(114),
+  surahNumber: z.int().min(78).max(114),
   sourceFile: z.string().min(1),
   objectKey: z.string().min(1),
-  publicUrl: z.string().url(),
-  bytes: z.number().int().positive(),
+  publicUrl: z.url(),
+  bytes: z.int().positive(),
   checksumSha256: z.string().regex(/^[a-f0-9]{64}$/),
-  status: z.enum(["uploaded", "skipped"]),
+  status: z.enum(["uploaded", "skipped", "planned"]),
 });
 
 export type UploadedAudio = z.infer<typeof uploadedAudioSchema>;
@@ -70,7 +70,7 @@ async function sendWithTimeout(client: S3Like, command: HeadObjectCommand | PutO
   try {
     return await client.send(command, { abortSignal: controller.signal });
   } catch (error) {
-    if (controller.signal.aborted) throw new Error(`Contabo request timed out after ${S3_REQUEST_TIMEOUT_MS / 1000} seconds.`);
+    if (controller.signal.aborted) throw new Error(`Contabo request timed out after ${S3_REQUEST_TIMEOUT_MS / 1000} seconds.`, { cause: error });
     throw error;
   } finally {
     clearTimeout(timeout);
@@ -116,7 +116,7 @@ export async function createContaboAudioManifest(options: {
 
   for (const file of files) {
     const objectKey = buildObjectKey(options.prefix, file.surahNumber);
-    let status: UploadedAudio["status"] = "uploaded";
+    let status: UploadedAudio["status"] = options.dryRun ? "planned" : "uploaded";
     if (!options.dryRun) {
       try {
         const existing = await sendWithTimeout(client, new HeadObjectCommand({ Bucket: environment.S3_BUCKET, Key: objectKey })) as { Metadata?: Record<string, string> };

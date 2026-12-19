@@ -1,0 +1,76 @@
+.play-page { max-width: 740px; }
+.game-mode { width: min(100%, 416px); margin: 0 auto clamp(18px, 2.4vw, 28px); }
+.game-mode button { padding: 6px; font-size: clamp(.95rem, 3.6vw, 1.1rem); }
+.picture { display: block; aspect-ratio: 1; background: url("/art/kata.webp") 0 0 / 300% 300% no-repeat; }
+.game-mode .picture, .game-mode .spot { width: clamp(30px, 7vw, 42px); }
+.round-panel { text-align: center; }
+.round-panel h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 16px 0 8px; }
+.steps { display: flex; justify-content: center; gap: 16px; }
+.steps span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: #edece4;
+  color: var(--muted);
+  border-radius: 50%;
+  font-weight: 900;
+}
+.steps [aria-current] { background: #ffd56d; color: #673804; }
+.steps .passed { background: var(--teal); color: white; }
+.prompt, .answer-tools, .syllables, .collected {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 3vw, 24px);
+  flex-wrap: wrap;
+}
+.prompt { min-height: clamp(84px, 12vw, 112px); }
+.prompt .text-link, .hint { width: clamp(118px, 34vw, 160px); }
+.hint { display: grid; place-items: center; }
+.hint .picture, .collected .picture { width: clamp(72px, 11vw, 98px); }
+.hint .glyph, .collected .glyph { font-size: 4rem; }
+.answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 20px);
+  margin-top: 12px;
+}
+.answers button {
+  display: grid;
+  place-items: center;
+  padding: 9%;
+  background: white;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  aspect-ratio: 1;
+  position: relative;
+  box-shadow: var(--shadow);
+}
+.answers .picture { width: 100%; }
+.answers .glyph { font-size: clamp(3.15rem, 13.8vw, 7rem); }
+.answers button[aria-disabled="true"] { cursor: default; }
+.answers .matched { border-color: var(--teal); background: var(--mint); }
+.answers .retry { border-color: #b86c20; background: #fff4dc; }
+.answers .icon {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  color: white;
+  background: var(--teal);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+}
+.retry .icon { background: #9d530c; }
+.feedback { font-weight: 850; margin: 26px 0 18px; font-size: clamp(1.05rem, 3vw, 1.32rem); }
+.syllables { gap: 8px; }
+.syllables button { font-size: 1.25rem; min-height: 54px; }
+.collected { margin-bottom: 28px; }
+@media (max-width: 390px) {
+  .prompt .primary, .answer-tools .primary { padding: 10px; gap: 6px; font-size: 1rem; }
+  .prompt .text-link { gap: 5px; font-size: .93rem; }
+  .syllables button { padding-inline: 10px; font-size: 1.1rem; }
+  .game-mode button { gap: 6px; }
+}

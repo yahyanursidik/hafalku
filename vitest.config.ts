@@ -4,9 +4,27 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   test: {
-    environment: "jsdom",
     globals: true,
+    clearMocks: true,
     pool: "threads",
-    setupFiles: ["./src/test/setup.ts"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "frontend",
+          dir: "src",
+          environment: "jsdom",
+          setupFiles: ["./src/test/setup.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "backend",
+          include: ["{api,server,scripts}/**/*.{test,spec}.{ts,mts}"],
+          environment: "node",
+        },
+      },
+    ],
   },
 });

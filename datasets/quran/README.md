@@ -50,7 +50,7 @@ Import creates a version with `REVIEW_REQUIRED`, never `ACTIVE`. Activation succ
 
 The frontend may only use ayah timestamps after the full-surah MP3s and the timing source have been proven to be the same recording. This never changes, splits, or normalizes an MP3.
 
-1. Download the **Surah by Surah** JSON export for Mahmoud Khalil Al-Husary (Murattal), QUL/Tarteel recitation 6. Keep its `surah.json` and `segments.json`.
+1. Use the **Surah by Surah** JSON export for [Mahmoud Khalil Al-Husary (Murattal)](https://qul.tarteel.ai/resources/recitation/mahmoud-khaleel-al-husary-murattal), QUL/Tarteel recitation 6. Keep its `surah.json` and `segments.json`. Select the [word segments](https://qul.tarteel.ai/docs/with-segments) for synchronized highlighting.
 2. Keep the original QUL `078.mp3`–`114.mp3` files in a separate local reference directory.
 3. Run the verifier. It hashes every reference MP3 and refuses activation unless each is byte-identical to the corresponding Contabo object already recorded in the upload manifest.
 
@@ -59,8 +59,11 @@ npm run quran:audio:timings -- `
   --surah-json C:\data\qul-husary\surah.json `
   --segments-json C:\data\qul-husary\segments.json `
   --reference-audio C:\data\qul-husary\mp3 `
-  --audio-manifest reports\audio\mahmoud-khalil-al-hosary.juz-amma.json `
+  --audio-manifest reports\audio\mahmoud-khalil-al-hosary.qul-tarteel.juz-amma.json `
+  --output reports\audio\mahmoud-khalil-al-hosary.qul-tarteel.juz-amma.timings.json `
   --frontend-output src\features\quran\fixtures\juz-amma.audio-timings.json
 ```
 
-The generated manifest contains only public asset URLs and `startMs`/`endMs`; it does not contain Arabic text. Until this command succeeds, the child UI deliberately does not offer per-ayah playback or repeat controls.
+Each verified entry contains the verse key, public asset URL, `startMs`, `endMs` and optional `segments`. Each segment holds the one-based word index and absolute start and end in milliseconds within the surah. The importer rejects out-of-order, overlapping, empty or out-of-verse word intervals. It discards source text. Verified verse-only entries still support playback and repeat.
+
+Run `npm test -- wordSync` after updating either fixture. See the [alignment notes](../../reports/sinkronisasi.md) for the source version, how the Latin offsets relate to the existing text and the checks for all 564 verses.

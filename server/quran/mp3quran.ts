@@ -2,18 +2,18 @@ import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { z } from "zod";
-import { type QuranAudioEntry, updateDatasetChecksum } from "./dataset";
+import { type QuranAudioEntry, updateDatasetChecksum } from "./dataset.js";
 
 export const JUZ_AMMA_SURAH_NUMBERS = Array.from({ length: 37 }, (_, index) => index + 78);
 
 const timingReadSchema = z.object({
-  id: z.number().int(),
+  id: z.int(),
   name: z.string().min(1),
   rewaya: z.string().min(1),
-  folder_url: z.string().url(),
+  folder_url: z.url(),
 });
 
-const timingSchema = z.array(z.object({ ayah: z.number().int().nonnegative(), start_time: z.number().int().nonnegative(), end_time: z.number().int().positive() }));
+const timingSchema = z.array(z.object({ ayah: z.int().nonnegative(), start_time: z.int().nonnegative(), end_time: z.int().positive() }));
 
 type FetchResponse = {
   ok: boolean;
@@ -91,7 +91,7 @@ export async function createMp3QuranJuzAmmaAudio(
         reciter: {
           name: read.name,
           source: "MP3Quran.net",
-          licenseNote: "MP3Quran.net streaming URL; source metadata collected by the Hafalku importer.",
+          licenseNote: "MP3Quran.net streaming URL; source metadata collected by the Hafalan Juz Amma importer.",
         },
         assetUrl,
         durationMs,

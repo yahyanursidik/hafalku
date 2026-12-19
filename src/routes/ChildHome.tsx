@@ -1,99 +1,70 @@
-import { Link } from "react-router-dom";
-import { surahs } from "../features/quran/fixtures";
+import { useState } from "react";
+import { Link } from "react-router";
+import { Icon } from "../components/Icon";
+import { SurahChoices } from "../components/SurahChoices";
+import { getSurah, surahs } from "../features/quran/fixtures";
+import { clearBookmark, lastVerse } from "../features/quran/bookmark";
+import { readingParams } from "../features/quran/groups";
+
+const activities = [
+  ["/surah", "Hafalan", "Dengar dan ikuti"],
+  ["/hijaiyah", "Hijaiyah", "Kenali huruf Arab"],
+  ["/bermain", "Bermain", "Cocokkan bunyi"],
+] as const;
+
+const shortSurahs = surahs.filter(({ number }) => number >= 112);
 
 export function ChildHome() {
-  const firstSurah = surahs[0];
-  const shortStarters = surahs.filter((surah) => [112, 113, 114].includes(surah.number));
-
+  const [last, setLast] = useState(lastVerse);
+  const first = last?.surah ?? getSurah(112)!;
+  const resume = last?.group;
+  const search = resume ? readingParams(resume).toString() : "";
   return (
-    <main className="page child-home" aria-labelledby="home-title">
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="home-hero-copy">
-          <p className="greeting">Assalamu’alaikum</p>
-          <h1 id="home-title">Hari ini, satu ayat.</h1>
-          <p className="home-intro">Pilih surah, dengarkan ayatnya, lalu ulangi dengan tenang.</p>
-        </div>
-        <span className="home-path-mark" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-      </section>
-
-      <section className="home-now" aria-labelledby="home-now-title">
-        <div className="home-section-heading">
-          <h2 id="home-now-title">Mulai dari Juz Amma.</h2>
-          <p>Surah pertama sudah siap untuk dipelajari.</p>
-        </div>
-        <article className="home-now-card">
-          <div className="home-surah-name">
-            <span lang="ar" dir="rtl">{firstSurah.nameArabic}</span>
-            <strong>{firstSurah.name}</strong>
-            <small>{firstSurah.verses.length} ayat</small>
-          </div>
-          <Link aria-label={`Mulai ${firstSurah.name}`} className="home-primary-action" to={`/surah/${firstSurah.number}`}>
-            <span>Mulai {firstSurah.name}</span>
-            <span aria-hidden="true">→</span>
+    <main className="wrap home" tabIndex={-1}>
+      <section className="story">
+        <picture>
+          <source media="(max-width: 599px)" srcSet="/art/taman-ponsel.webp" width="960" height="960" />
+          <img fetchPriority="high" src="/art/taman.webp" width="2172" height="724" alt="Dua anak mendengarkan dan membaca bersama di taman." />
+        </picture>
+        <div className="welcome">
+          <p>Assalamu’alaikum!</p>
+          <h1>Yuk, menghafal!</h1>
+          <p>{resume?.mode === "surah" ? "Dengarkan satu surah penuh." :
+            resume ? "Kita lanjut dari ayat " + resume.range + ", ya." : "Mulai dari satu ayat pendek."}</p>
+          <Link className="primary" to={{ pathname: "/surah/" + first.number, search }}>
+            <Icon name="play" />{last ? "Lanjut " : "Mulai "}{first.name}
           </Link>
-        </article>
-      </section>
-
-      <section className="home-short-surahs" aria-labelledby="home-short-title">
-        <div className="home-section-heading">
-          <h2 id="home-short-title">Mau mulai singkat?</h2>
-          <p>Tiga surah pendek untuk latihan pertama.</p>
         </div>
-        <div className="home-starter-list">
-          {shortStarters.map((surah) => (
-            <Link aria-label={`Buka ${surah.name}, ${surah.verses.length} ayat`} className={`home-starter-card starter-${surah.number}`} key={surah.number} to={`/surah/${surah.number}`}>
-              <span className="home-starter-arabic" lang="ar" dir="rtl">{surah.nameArabic}</span>
-              <span className="home-starter-copy">
-                <strong>{surah.name}</strong>
-                <small>{surah.verses.length} ayat</small>
-              </span>
-              <span className="home-starter-arrow" aria-hidden="true">→</span>
+      </section>
+      <section aria-labelledby="activities">
+        <h2 id="activities">Mau belajar apa?</h2>
+        <div className="activities">
+          {activities.map(([path, title, action], index) => (
+            <Link key={path} className={"activity choice-" + index} to={path}>
+              <span aria-hidden="true" className="spot" />
+              <span><strong>{title}</strong><span>{action}</span></span>
+              <Icon name="next" />
             </Link>
           ))}
         </div>
       </section>
-
-      <section className="home-hijaiyah" aria-labelledby="home-hijaiyah-title">
-        <span className="home-hijaiyah-letters" lang="ar" dir="rtl" aria-hidden="true">ا ب ت</span>
-        <div>
-          <h2 id="home-hijaiyah-title">Baru belajar huruf?</h2>
-          <p>Kenali bentuk hijaiyah, nama Arab, dan pelafalan Latinnya satu per satu.</p>
-          <Link className="home-secondary-action" to="/hijaiyah">Belajar hijaiyah <span aria-hidden="true">→</span></Link>
+      <section aria-labelledby="short-surahs">
+        <div className="section-top">
+          <h2 id="short-surahs">Surah pendek</h2>
+          <Link className="text-link" to="/surah">Semua surah <Icon name="next" /></Link>
         </div>
+        <SurahChoices items={shortSurahs} />
       </section>
-
-      <section className="home-learning-flow" aria-labelledby="home-flow-title">
-        <div className="home-section-heading">
-          <h2 id="home-flow-title">Ikuti langkahnya.</h2>
-          <p>Satu alur kecil untuk membantu hafalan tetap mengalir.</p>
-        </div>
-        <ol className="home-steps">
-          <li>
-            <span aria-hidden="true">1.0</span>
-            <div><h3>Pilih ayat</h3><p>Mulai dari ayat yang ingin kamu hafal.</p></div>
-          </li>
-          <li>
-            <span aria-hidden="true">2.0</span>
-            <div><h3>Dengarkan</h3><p>Putar audio ayat untuk mengikuti bacaannya.</p></div>
-          </li>
-          <li>
-            <span aria-hidden="true">3.0</span>
-            <div><h3>Ulangi pelan-pelan</h3><p>Atur pengulangan sampai bacaan terasa mantap.</p></div>
-          </li>
-        </ol>
-      </section>
-
-      <section className="home-explore" aria-labelledby="home-explore-title">
-        <div>
-          <h2 id="home-explore-title">Semua surah Juz Amma.</h2>
-          <p>Telusuri 37 surah dan pilih bacaan yang ingin dipelajari hari ini.</p>
-        </div>
-        <Link className="home-secondary-action" to="/surah">Lihat daftar surah <span aria-hidden="true">→</span></Link>
-      </section>
+      <details className="notes family">
+        <summary>Untuk orang tua dan guru</summary>
+        <p>Mulai dengan satu ayat. Jika anak sudah siap, pilih 2 ayat atau 3 ayat. Beri waktu untuk menirukan. Mode fokus menyembunyikan tulisan Latin dan arti.</p>
+        <p>Ketuk Surah penuh untuk mendengarkan dari awal hingga akhir. Untuk menghafal sebagian, ketuk Pilih ayat, tentukan ayat awal dan akhir, lalu ketuk Terapkan dan Dengar.</p>
+        <p>Di ponsel, buka Ulang dan jeda. Coba 2 kali tiap ayat dan pilih Jeda meniru sesuai panjang ayat. Ajak anak menirukan saat tombol berubah kuning. Jika anak butuh waktu lebih lama, pilih Tunggu saya.</p>
+        <p>Di Hijaiyah, bandingkan titik pada Ba dan Ta. Saat bermain, gunakan Lihat contoh untuk mencocokkan bentuk. Setelah anak menemukan gambar, ketuk suku katanya bergantian, lalu ucapkan kata lengkapnya.</p>
+        <p>Tilawah menggunakan rekaman Mahmoud Khalil Al Hosary dan memerlukan internet. Panduan, kata Indonesia, dan nama huruf memakai suara sintetis. Dampingi pelafalan dan beri jeda saat anak mulai lelah.</p>
+        <p>Peramban ini mengingat surah dan pilihan ayat. Anak yang berbagi perangkat memakai penanda yang sama.</p>
+        {last && <button type="button" className="secondary" onClick={() => { clearBookmark(); setLast(null); }}>Hapus penanda ayat</button>}
+      </details>
     </main>
   );
 }

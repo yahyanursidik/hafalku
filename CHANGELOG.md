@@ -1,5 +1,25 @@
 # Changelog
 
+## [Unreleased]
+
+- Mengganti nama aplikasi menjadi Hafalan Juz Amma. Setiap halaman memperoleh judul, deskripsi, alamat kanonis, data terstruktur, dan kartu berbagi dengan logo baru. Build juga menghasilkan peta situs, robots.txt, dan ikon layar utama.
+- Memasang logo Hafalan Juz Amma di navigasi dan layar selesai hafalan. Tab peramban memakai favicon empat ukuran dari pemilik aplikasi. Logo Yahya Nursidik tetap tampil sendiri di bagian bawah.
+- Menambahkan pengulangan tiap ayat secara terpisah dari pengulangan seluruh pilihan. Jeda meniru bisa mengikuti panjang ayat, menggunakan durasi tertentu, atau menunggu anak siap. Pemutar menandai giliran anak dan menyediakan tombol untuk menahan waktu atau lanjut lebih awal.
+- Menambahkan **Surah penuh** dan **Pilih ayat**. Anak bisa mendengar satu surah atau mengulang rentang pilihan, berpindah satu ayat di dalamnya, dan membuka pilihan yang sama dari beranda atau tautan. Panduan suara menjelaskan kedua pilihan.
+- Menyelaraskan sorotan Arab dan Latin dengan 2.308 segmen kata pada 564 ayat Juz Amma. Pemutar mengikuti jeda dan pengulangan, menyediakan sakelar sorotan, dan menghormati pengaturan pengurangan gerak.
+- Menyesuaikan figur anak, burung, sapi, dan kuda tanpa mata, hidung, dan mulut. Petunjuk suara permainan mengikuti ikon kaca pembesar.
+- Menambahkan pilihan 1, 2, atau 3 ayat untuk didengarkan dan diulang bersama. Panah, nomor ayat, sorotan, tautan, penanda beranda dan panduan suara mengikuti pilihan.
+- Menampilkan hanya logo Yahya Nursidik di bagian bawah setiap halaman belajar.
+- Mendesain ulang beranda dan navigasi anak dengan ilustrasi layar lebar dan ponsel, panduan suara serta penanda ayat lokal.
+- Menambahkan 30 contoh nama huruf dan gabungan, dua permainan tiga soal, sembilan gambar benda, dan latihan suku kata Indonesia.
+- Menambahkan cuplikan ayat pertama dan filter surah pendek, menyederhanakan kontrol hafalan, dan memperbaiki batas pemutaran berulang.
+- Mematikan telemetri Refine dan menambahkan pengujian kesesuaian teks tampilan untuk 564 ayat.
+- Memperbarui runtime ke Node.js 26, React 19, React Router 8, Vite 8, TypeScript 7, ESLint 10, dan Vitest 5.
+- Memigrasikan enam fungsi Vercel ke Fetch API serta memperbarui Neon, Drizzle, SDK S3, dan Zod.
+- Memulihkan dua snapshot Drizzle agar generator mengenali skema lama tanpa membuat ulang tabel.
+- Memisahkan data Juz Amma dari bundel aplikasi dan mempertahankan dukungan browser sebelumnya.
+- Memisahkan laporan simulasi unggahan audio dari hasil unggahan dan menolak simulasi sebagai sumber verifikasi.
+
 ## [0.2.0] - 2026-10-08
 
 ### Added
@@ -31,5 +51,5 @@
 
 ## [0.1.0]
 
-- Fondasi Hafalku: pembelajaran Juz Amma, pemutar hafalan, dan antarmuka ramah anak.
+- Fondasi aplikasi mencakup pembelajaran Juz Amma, pemutar hafalan, dan antarmuka ramah anak.
 - Font Quran lokal untuk konsistensi huruf dan tanda baca lintas perangkat.

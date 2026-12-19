@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
-import { loadEnv } from "../config/env";
+import { loadEnv } from "../config/env.js";
 
 type Database = ReturnType<typeof drizzle>;
 type SqlConnection = ReturnType<typeof neon>;

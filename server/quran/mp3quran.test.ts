@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { JUZ_AMMA_SURAH_NUMBERS, createMp3QuranJuzAmmaAudio, type FetchFn } from "./mp3quran";
+import { JUZ_AMMA_SURAH_NUMBERS, createMp3QuranJuzAmmaAudio, type FetchFn } from "./mp3quran.js";
 
 function response(json: unknown, bytes = new Uint8Array([1, 2, 3])) {
   return {

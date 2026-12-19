@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { AppError } from "../http/errors";
-import type { QuranReadRepository } from "./repository";
+import { AppError } from "../http/errors.js";
+import type { QuranReadRepository } from "./repository.js";
 
 const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),

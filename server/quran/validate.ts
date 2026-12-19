@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { QuranDataset } from "./dataset";
+import type { QuranDataset } from "./dataset.js";
 
 export type ValidationIssue = {
   code: string;

@@ -45,7 +45,7 @@ export const hijaiyahLetters: readonly HijaiyahLetter[] = [
 ];
 
 export const hijaiyahSources = [
-  { title: "Madinah Arabic — nama dan bentuk huruf", url: "https://madinaharabic.com/free-content/reading/lesson-1/part-1" },
-  { title: "Quranic Arabic Corpus — rujukan transliterasi", url: "https://corpus.quran.com/documentation/phonetic.jsp" },
-  { title: "Al Jazeera Learning — perbedaan Alif dan Hamzah", url: "https://learning.aljazeera.net/ar/node/19415" },
+  { title: "Madinah Arabic, nama dan bentuk huruf", url: "https://madinaharabic.com/free-content/reading/lesson-1/part-1" },
+  { title: "Quranic Arabic Corpus, rujukan transliterasi", url: "https://corpus.quran.com/documentation/phonetic.jsp" },
+  { title: "Al Jazeera Learning, perbedaan Alif dan Hamzah", url: "https://learning.aljazeera.net/ar/node/19415" },
 ] as const;

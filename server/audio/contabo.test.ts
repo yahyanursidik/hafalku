@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { HeadObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { expect, vi } from "vitest";
-import { buildObjectKey, createContaboAudioManifest, JUZ_AMMA_SURAH_NUMBERS, writeAudioUploadManifest } from "./contabo";
+import { buildObjectKey, createContaboAudioManifest, JUZ_AMMA_SURAH_NUMBERS, writeAudioUploadManifest } from "./contabo.js";
 
 const environment = {
   S3_ENDPOINT: "https://eu2.contabostorage.com",
@@ -23,6 +23,20 @@ async function localAudioDirectory() {
 describe("Contabo Juz Amma uploader", () => {
   it("creates stable object keys", () => {
     expect(buildObjectKey("/quran/audio/husary/", 78)).toBe("quran/audio/husary/078.mp3");
+  });
+
+  it("reports planned files without sending S3 requests during a dry run", async () => {
+    const send = vi.fn();
+    const manifest = await createContaboAudioManifest({
+      sourceDirectory: await localAudioDirectory(),
+      prefix: "quran/audio/husary",
+      environment,
+      client: { send },
+      dryRun: true,
+    });
+    expect(send).not.toHaveBeenCalled();
+    expect(manifest.files).toHaveLength(37);
+    expect(manifest.files.every((file) => file.status === "planned")).toBe(true);
   });
 
   it("uploads only the complete Juz Amma set and writes attribution metadata", async () => {

@@ -7,7 +7,7 @@ import {
   quranDatasetVersions,
   quranVerses,
   verseTransliterations,
-} from "./schema";
+} from "./schema.js";
 
 const migrationFile = new URL("../../drizzle/0000_quran_core.sql", import.meta.url);
 

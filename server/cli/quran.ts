@@ -1,12 +1,12 @@
 import { resolve } from "node:path";
-import { createContaboAudioManifest, writeAudioUploadManifest } from "../audio/contabo";
-import { createVerifiedJuzAmmaAudioTimingManifest, describeTimingInputs, writeVerifiedAudioTimingManifest } from "../audio/timings";
-import { diffQuranDatasets } from "../quran/diff";
-import { loadQuranDataset } from "../quran/dataset";
-import { activateQuranDataset, importQuranDataset } from "../quran/importer";
-import { createMp3QuranJuzAmmaAudio, writeMp3QuranAudio } from "../quran/mp3quran";
-import { writeValidationReport } from "../quran/report";
-import { validateQuranDataset } from "../quran/validate";
+import { createContaboAudioManifest, writeAudioUploadManifest } from "../audio/contabo.js";
+import { createVerifiedJuzAmmaAudioTimingManifest, describeTimingInputs, writeVerifiedAudioTimingManifest } from "../audio/timings.js";
+import { diffQuranDatasets } from "../quran/diff.js";
+import { loadQuranDataset } from "../quran/dataset.js";
+import { activateQuranDataset, importQuranDataset } from "../quran/importer.js";
+import { createMp3QuranJuzAmmaAudio, writeMp3QuranAudio } from "../quran/mp3quran.js";
+import { writeValidationReport } from "../quran/report.js";
+import { validateQuranDataset } from "../quran/validate.js";
 
 type Command = "import" | "validate" | "diff" | "activate" | "audio:mp3quran" | "audio:contabo" | "audio:timings";
 
@@ -64,20 +64,21 @@ async function run(): Promise<void> {
   }
 
   if (command === "audio:contabo") {
+    const dryRun = process.argv.includes("--dry-run");
     const prefix = readOption("prefix") ?? "quran/audio/mahmoud-khalil-al-hosary/hafs-murattal";
     const manifest = await createContaboAudioManifest({
       sourceDirectory: requireOption("source"),
       prefix,
-      dryRun: process.argv.includes("--dry-run"),
+      dryRun,
       attribution: readOption("audio-source") || readOption("license-note")
         ? {
           source: readOption("audio-source") ?? "Way2Quran",
-          licenseNote: readOption("license-note") ?? "Source metadata collected by the Hafalku uploader.",
+          licenseNote: readOption("license-note") ?? "Source metadata collected by the Hafalan Juz Amma uploader.",
         }
         : undefined,
     });
     const manifestPath = await writeAudioUploadManifest(
-      readOption("manifest") ?? resolve("reports", "audio", "mahmoud-khalil-al-hosary.juz-amma.json"),
+      readOption("manifest") ?? resolve("reports", "audio", `mahmoud-khalil-al-hosary.juz-amma${dryRun ? ".dry-run" : ""}.json`),
       manifest,
     );
     console.log(JSON.stringify({
@@ -85,7 +86,8 @@ async function run(): Promise<void> {
       audioFiles: manifest.files.length,
       uploaded: manifest.files.filter((file) => file.status === "uploaded").length,
       skipped: manifest.files.filter((file) => file.status === "skipped").length,
-      dryRun: process.argv.includes("--dry-run"),
+      planned: manifest.files.filter((file) => file.status === "planned").length,
+      dryRun,
       reciter: manifest.reciter,
     }, null, 2));
     return;

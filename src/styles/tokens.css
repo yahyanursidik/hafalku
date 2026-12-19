@@ -1,68 +1,36 @@
+@import "@fontsource-variable/baloo-2";
+@import "@fontsource-variable/nunito";
+
+@font-face {
+  font-family: "Amiri Quran";
+  src: url("/fonts/amiri-quran-regular.ttf") format("truetype");
+  font-display: block;
+}
+
+/* Leave the original Quran metrics intact for stacked vowel signs. */
+@font-face {
+  font-family: "Hijaiyah Juz Amma";
+  src: url("/fonts/amiri-quran-regular.ttf") format("truetype");
+  font-display: block;
+  ascent-override: 85%;
+  descent-override: 65%;
+  line-gap-override: 0%;
+}
+
 :root {
-  --color-paper: oklch(97% 0.012 95);
-  --color-paper-raised: oklch(99% 0.006 95);
-  --color-ink: oklch(24% 0.02 95);
-  --color-muted: oklch(45% 0.02 95);
-  --color-rule: oklch(86% 0.018 95);
-  --color-accent: oklch(39% 0.09 154);
-  --color-accent-ink: oklch(99% 0.005 95);
-  --color-focus: oklch(39% 0.13 260);
-  --color-chunk-one: oklch(91% 0.045 158);
-  --color-chunk-two: oklch(93% 0.04 86);
-  --color-chunk-three: oklch(91% 0.035 280);
-  --color-home-pear: oklch(88% 0.14 95);
-  --color-home-pear-edge: oklch(71% 0.14 95);
-  --color-home-cyan: oklch(90% 0.055 235);
-  --color-home-cyan-strong: oklch(57% 0.14 235);
-  --color-home-coral: oklch(91% 0.06 18);
-  --color-home-coral-strong: oklch(60% 0.17 18);
-  --color-home-shadow: oklch(24% 0.02 95 / 0.14);
-  --color-home-rail: oklch(78% 0.08 95);
-  --color-control-surface: oklch(97% 0.016 95);
-  --color-control-active: oklch(90% 0.055 158);
-  --color-control-edge: oklch(47% 0.09 154);
-  --color-control-disabled: oklch(91% 0.012 95);
-  --color-info-surface: oklch(94% 0.03 235);
-  --color-logo-surface: oklch(96% 0.012 95);
-  --color-learning-guide: oklch(95% 0.035 18);
-  --color-learning-guide-edge: oklch(67% 0.13 18);
-  --color-hijaiyah-rose: var(--color-home-coral);
-  --color-hijaiyah-sky: var(--color-home-cyan);
-  --color-hijaiyah-sand: var(--color-chunk-two);
-  --color-hijaiyah-mint: var(--color-control-active);
-  --font-display: "Iowan Old Style", "Palatino Linotype", ui-serif, serif;
-  --font-body: ui-sans-serif, system-ui, sans-serif;
-  --font-home: ui-rounded, "Arial Rounded MT Bold", var(--font-body);
-  --font-arabic: "Amiri Quran", "Noto Naskh Arabic", "Amiri", serif;
-  --font-hijaiyah: "Hafalku Hijaiyah", var(--font-arabic);
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-  --space-9: 6rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-latin-learning: clamp(1.3rem, 4vw, 1.7rem);
-  --text-2xl: 2rem;
-  --text-display: clamp(2.4rem, 11vw, 4.25rem);
-  --text-hijaiyah-hero: clamp(4.5rem, 18vw, 6rem);
-  --text-hijaiyah-tile: clamp(2.25rem, 6vw, 2.75rem);
-  --radius-control: 0.5rem;
-  --radius-card: 1.25rem;
-  --radius-pill: 999px;
-  --brand-mark-size: 2.25rem;
-  --brand-image-width: 8.25rem;
-  --brand-image-x: -3rem;
-  --brand-image-y: -1rem;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms;
-  --dur-short: 220ms;
-  --z-sticky: 200;
+  --ink: #173b59;
+  --muted: #455f71;
+  --teal: #007769;
+  --deep: #005c54;
+  --mint: #def6ef;
+  --line: #d8e4e2;
+  --paper: #fffdf6;
+  --display: "Baloo 2 Variable", "Nunito Variable", sans-serif;
+  --arabic: "Amiri Quran", "Traditional Arabic", serif;
+  --pad: clamp(14px, 4vw, 42px);
+  --gap: clamp(12px, 1.65vw, 22px);
+  --radius: clamp(20px, 2.25vw, 30px);
+  --shadow: 0 4px 0 #dfeae5;
+  --nav-height: calc(75px + env(safe-area-inset-bottom));
+  --nav-space: calc(var(--nav-height) + 17px);
 }

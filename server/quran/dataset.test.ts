@@ -4,10 +4,10 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { diffQuranDatasets } from "./diff";
-import { loadQuranDataset } from "./dataset";
-import { writeValidationReport } from "./report";
-import { validateQuranDataset } from "./validate";
+import { diffQuranDatasets } from "./diff.js";
+import { loadQuranDataset } from "./dataset.js";
+import { writeValidationReport } from "./report.js";
+import { validateQuranDataset } from "./validate.js";
 
 const temporaryDirectories: string[] = [];
 

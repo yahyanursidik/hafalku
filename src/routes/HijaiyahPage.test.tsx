@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { AppRoutes } from "../app/AppRoutes";
 import { hijaiyahLetters } from "../features/hijaiyah/letters";
 import { HijaiyahPage } from "./HijaiyahPage";
@@ -65,7 +65,7 @@ describe("Hijaiyah learning", () => {
     expect(within(nav).getByRole("link", { name: "Hijaiyah" })).toHaveAttribute("aria-current", "page");
     await user.click(screen.getByText("Sumber materi dan catatan pelafalan"));
     expect(screen.getByRole("link", { name: /Madinah Arabic/ })).toHaveAttribute("href", "https://madinaharabic.com/free-content/reading/lesson-1/part-1");
-    expect(screen.getByText(/Belum tersedia audio pelafalan/)).toBeVisible();
+    expect(screen.getByText(/Suara sintetis di sini/)).toBeVisible();
     expect(screen.getByText(/Warna tidak menunjukkan kelompok makhraj/)).toBeVisible();
     expect(screen.getByRole("link", { name: /Lihat surah Juz Amma/ })).toHaveAttribute("href", "/surah");
   });

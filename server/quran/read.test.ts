@@ -1,9 +1,15 @@
 // @vitest-environment node
-import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { describe, expect, it, vi } from "vitest";
-import { respondToQuranGet } from "./http";
-import type { QuranReadRepository } from "./repository";
-import { getVerse, getVerseAudio, getVerseWords, listSurahs } from "./read";
+import surahs from "../../api/v1/quran/surahs/index.js";
+import surah from "../../api/v1/quran/surahs/[number].js";
+import verse from "../../api/v1/quran/verses/[verseKey].js";
+import audio from "../../api/v1/quran/verses/[verseKey]/audio.js";
+import words from "../../api/v1/quran/verses/[verseKey]/words.js";
+import { createQuranReadRepository, type QuranReadRepository } from "./repository.js";
+import { getVerse, getVerseAudio, getVerseWords, listSurahs } from "./read.js";
+
+vi.mock("./repository.js", () => ({ createQuranReadRepository: vi.fn() }));
+vi.mock("../logging/logger.js");
 
 function repository(active = true): QuranReadRepository {
   return {
@@ -47,17 +53,56 @@ describe("Quran read API services", () => {
     expect(store.findWords).toHaveBeenCalledWith("active-dataset", "1:1");
     expect(store.findAudio).toHaveBeenCalledWith("active-dataset", "1:1");
   });
+});
+
+describe("Quran HTTP endpoints", () => {
+  const base = "https://example.test/api/v1/quran";
 
   it("rejects non-GET requests before a Quran resolver can run", async () => {
-    const status = vi.fn().mockReturnThis();
-    const response = { setHeader: vi.fn(), status, json: vi.fn() } as unknown as VercelResponse;
-    const resolver = vi.fn();
-    const request = { method: "POST", query: {} } as unknown as VercelRequest;
+    const response = await surahs.fetch(new Request(`${base}/surahs`, { method: "POST" }));
 
-    await respondToQuranGet(request, response, "/api/v1/quran/surahs", resolver);
+    expect(createQuranReadRepository).not.toHaveBeenCalled();
+    expect(response.status).toBe(405);
+    expect(response.headers.get("Allow")).toBe("GET");
+    expect(await response.json()).toMatchObject({ error: { code: "METHOD_NOT_ALLOWED", requestId: expect.any(String) } });
+  });
 
-    expect(resolver).not.toHaveBeenCalled();
-    expect(status).toHaveBeenCalledWith(405);
-    expect(response.setHeader).toHaveBeenCalledWith("Allow", "GET");
+  it("passes pagination through once and rejects duplicate query parameters", async () => {
+    const store = repository();
+    vi.mocked(createQuranReadRepository).mockReturnValue(store);
+    const response = await surahs.fetch(new Request(`${base}/surahs?page=2&limit=10`));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      data: [{ surahNumber: 1 }],
+      meta: { page: 2, limit: 10, total: 1, datasetVersion: "v1.0.0", requestId: expect.any(String) },
+    });
+    const invalid = await surahs.fetch(new Request(`${base}/surahs?page=1&page=2`));
+    expect(invalid.status).toBe(400);
+    expect(await invalid.json()).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
+    expect(store.listSurahs).toHaveBeenCalledExactlyOnceWith("active-dataset", 10, 10);
+  });
+
+  it("reads the surah number from the path and preserves validation and not-found responses", async () => {
+    const store = repository();
+    vi.mocked(createQuranReadRepository).mockReturnValue(store);
+    const missing = await surah.fetch(new Request(`${base}/surahs/78?number=112`));
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toMatchObject({ error: { code: "QURAN_RESOURCE_NOT_FOUND" } });
+    const invalid = await surah.fetch(new Request(`${base}/surahs/115`));
+    expect(invalid.status).toBe(400);
+    expect(store.findSurah).toHaveBeenCalledExactlyOnceWith("active-dataset", 78);
+  });
+
+  it.each([
+    ["1:1", verse],
+    ["1%3A1/words", words],
+    ["1:1/audio/", audio],
+  ] as const)("resolves the verse key at /verses/%s", async (path, handler) => {
+    const store = repository();
+    vi.mocked(createQuranReadRepository).mockReturnValue(store);
+    const response = await handler.fetch(new Request(`${base}/verses/${path}`));
+    expect(response.status).toBe(200);
+    expect(store.findVerse).toHaveBeenCalledWith("active-dataset", "1:1");
+    expect(await response.json()).toMatchObject({ meta: { datasetVersion: "v1.0.0", requestId: expect.any(String) } });
   });
 });

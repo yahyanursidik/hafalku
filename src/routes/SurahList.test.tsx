@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { SurahList } from "./SurahList";
 
 describe("SurahList", () => {
@@ -11,7 +11,7 @@ describe("SurahList", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("heading", { name: "Yuk, pilih surah." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Pilih surah" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Buka An-Naba', 40 ayat" })).toHaveAttribute("href", "/surah/78");
     expect(screen.getByRole("link", { name: "Buka An-Nas, 6 ayat" })).toHaveAttribute("href", "/surah/114");
   });

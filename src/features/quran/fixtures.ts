@@ -1,6 +1,10 @@
 import juzAmmaFixture from "./fixtures/juz-amma.equran.json";
+import latinMap from "./fixtures/juz-amma.latin-offsets.json";
 import { getVerifiedVerseAudio } from "./audioTimings";
 import type { Surah } from "./types";
+
+const latinOffsets: Record<string, number[]> = latinMap.contentSha256 === juzAmmaFixture.contentSha256
+  ? latinMap.offsets : {};
 
 export const surahs: Surah[] = juzAmmaFixture.surahs.map((sourceSurah) => ({
   number: sourceSurah.number,
@@ -13,6 +17,7 @@ export const surahs: Surah[] = juzAmmaFixture.surahs.map((sourceSurah) => ({
       arabic: sourceVerse.arabic,
       translation: sourceVerse.translation,
       transliteration: sourceVerse.transliteration,
+      latinOffsets: latinOffsets[sourceSurah.number + ":" + sourceVerse.ayahNumber],
       audio: getVerifiedVerseAudio(sourceSurah.number, sourceVerse.ayahNumber),
     };
   }),
