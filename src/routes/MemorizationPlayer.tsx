@@ -26,6 +26,7 @@ function Lesson({ surah }: { surah: Surah }) {
   const [colors, setColors] = useState(false);
   const [focus, setFocus] = useState(false);
   const [sync, setSync] = useState(true);
+  const [pencil, setPencil] = useState(true);
   const mediaRef = useRef<HTMLAudioElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const total = surah.verses.length;
@@ -98,6 +99,10 @@ function Lesson({ surah }: { surah: Surah }) {
     <details className="notes">
       <summary>Bantuan baca dan arti</summary>
       <p>Surah <span lang="ar" dir="rtl">{surah.nameArabic}</span> · {surah.meaning}</p>
+      <p>Mulai dari kanan. Arahkan kursor atau geser jari ke kiri di tulisan Arab.
+        <strong> Pensil baca</strong> menandai kata dan bacaan Latinnya dengan garis hijau.</p>
+      <p>Dengan papan ketik, tekan Tab sampai ke ayat. Panah kiri untuk maju, panah kanan untuk kembali.
+        Tekan Esc untuk menyembunyikan pensil.</p>
       <p>Ketuk Surah penuh untuk mendengarkan semua ayat. Ketuk Pilih ayat untuk menentukan awal dan akhir hafalan.</p>
       <p>Di ponsel, ketuk <strong>Ulang dan jeda</strong>. Coba dengarkan tiap ayat dua kali. Pilih <strong>Semua</strong> jika ingin mengulang seluruh bagian.</p>
       <p>Di <strong>Jeda meniru</strong>, pilih jumlah detik atau <strong>Sesuai ayat</strong> agar waktumu sama panjang dengan bacaan qari. Ketuk angka detik untuk menjeda atau melanjutkan hitung mundur.</p>
@@ -119,7 +124,7 @@ function Lesson({ surah }: { surah: Surah }) {
   const display = (feedback?: { imitateAyah?: number; showCursor: boolean }) => (
     <VerseList key={[group.start, group.end, mode, sync].join(":")} verses={group.items} numbered={mode !== 1}
       {...feedback}
-      surahNumber={surah.number} mediaRef={sync && canSync ? mediaRef : undefined}
+      surahNumber={surah.number} mediaRef={sync && canSync ? mediaRef : undefined} pencil={pencil}
       showTransliteration={!focus} showTranslation={!focus && translation}
       largeTransliteration={large} showColorGroups={colors}
       focusLanguage={latin && hasLatin && !focus ? "latin" : "arabic"} />
@@ -129,6 +134,12 @@ function Lesson({ surah }: { surah: Surah }) {
     <main className={"wrap lesson" + (focus ? " focused" : "")} aria-labelledby="player-title" tabIndex={-1}>
       <div className="lesson-tools">
         <Link className="text-link" to="/surah"><Icon name="back" />Daftar surah</Link>
+        <button type="button" className="pencil-toggle" aria-pressed={pencil} aria-label="Pensil baca"
+          title="Pensil baca" onClick={() => setPencil(!pencil)}>
+          <img src="/art/pensil-baca.svg" alt="" width="36" height="20" />
+          <span>Pensil baca</span>
+          <Icon name="check" />
+        </button>
         <button type="button" className="secondary" aria-pressed={focus} onClick={() => setFocus(!focus)}>
           <Icon name={focus ? "close" : "focus"} />{focus ? "Keluar fokus" : "Mode fokus"}
         </button>

@@ -71,6 +71,32 @@
   gap: 10px;
 }
 .lesson-tools { margin-bottom: 18px; }
+.pencil-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 12px;
+  color: var(--deep);
+  background: white;
+  border: 2px solid var(--line);
+}
+.pencil-toggle[aria-pressed="true"] { background: var(--mint); border-color: var(--teal); }
+.pencil-toggle .icon { width: 1em; height: 1em; }
+.pencil-toggle[aria-pressed="false"] .icon { visibility: hidden; }
+@media (hover: hover) {
+  .pencil-toggle:hover { border-color: var(--deep); background: #c8f2e7; }
+}
+@media (any-hover: hover) and (forced-colors: none) {
+  :is(.letter-detail, .hint, .collected) [lang="ar"] { cursor: url("/art/pensil-baca.svg") 3 3, text; }
+}
+@media (max-width: 544px) {
+  .lesson-tools { gap: 5px; }
+  .pencil-toggle { position: relative; padding: 4px 5px; }
+  .pencil-toggle span { display: none; }
+  .pencil-toggle .icon { width: 13px; height: 13px; position: absolute; right: 2px; top: 2px; }
+}
 .reading {
   padding: clamp(14px, 3.5vw, 32px);
   background: white;
@@ -244,6 +270,66 @@
   overflow-wrap: normal;
 }
 .focused .verse-arabic { font-size: clamp(2.25rem, 8vw, 3.6rem); }
+.verse-list[data-pencil] .verse-arabic {
+  position: relative;
+  isolation: isolate;
+  line-height: 3.32;
+  margin-top: -.435em;
+  padding-bottom: .52em;
+  touch-action: pan-y pinch-zoom;
+}
+.verse-list:focus-visible { outline-offset: 4px; border-radius: 10px; }
+.pencil-position { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.reading-mark {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: .2em;
+  background: var(--mint);
+}
+.reading-mark::before {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: clamp(3px, .09em, 5px);
+  border-radius: 8px;
+  background: var(--teal);
+}
+.reading-mark::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(var(--pencil-tip) - 3px);
+  width: clamp(34px, .96em, 48px);
+  aspect-ratio: 48 / 26;
+  background: url("/art/pensil-baca.svg") center / contain no-repeat;
+  transform-origin: 3px 1px;
+  scale: var(--pencil-side, 1) 1;
+}
+.reading-mark[data-flip] { --pencil-side: -1; }
+.reading-mark[data-raised]::after {
+  top: -1px;
+  width: clamp(30px, .76em, 38px);
+  scale: var(--pencil-side, 1) -1;
+}
+.verse-latin [data-pointed] {
+  text-decoration: underline var(--teal) .13em;
+  text-underline-offset: .15em;
+  text-decoration-skip-ink: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.verse-latin [data-pointed]:not([data-phase="now"]) { background: var(--mint); border-radius: .2em; }
+@media (forced-colors: none) {
+  .verse-arabic[data-guiding="hover"] { cursor: none; }
+  .verse-arabic[data-guiding="edge"] { cursor: url("/art/pensil-baca.svg") 3 3, text; }
+}
+[data-guiding="edge"] .reading-mark::after { display: none; }
+@media (forced-colors: active) {
+  .reading-mark { border-bottom: 4px solid Highlight; }
+  .reading-mark::after { display: none; }
+  .verse-latin [data-pointed] { text-decoration-color: Highlight; }
+}
 .verse-latin { color: var(--muted); overflow-wrap: anywhere; font-size: 1.08rem; }
 .verse-latin.is-large { font-size: clamp(1.21rem, 3.3vw, 1.55rem); }
 .verse-latin.is-primary { color: var(--ink); font-weight: 850; margin-bottom: 12px; }
@@ -444,7 +530,8 @@
   .verse-arabic { font-size: clamp(2.1rem, 11vh, 2.65rem); }
 }
 @media (max-width: 405px) {
-  .lesson-tools .secondary, .lesson-tools .text-link { padding-inline: 7px; font-size: .905rem; gap: 4px; }
+  .lesson-tools .secondary, .lesson-tools .text-link { padding-inline: 5px; font-size: .905rem; gap: 4px; }
+  .lesson-tools .text-link { padding-inline: 0; }
   .repeat-controls button { min-width: 44px; padding-inline: 5px; }
   .repeat-controls span { font-size: .87rem; }
   .repeat-controls .icon { display: none; }

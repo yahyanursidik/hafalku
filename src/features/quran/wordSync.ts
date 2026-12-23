@@ -4,12 +4,16 @@ function splitAt(text: string, offsets: readonly number[]) {
   return [0, ...offsets].map((start, index) => text.slice(start, offsets[index]));
 }
 
+export function arabicWords(text: string) {
+  // Standalone waqf and sajdah signs stay in the text but never take a word slot.
+  return Array.from(text.matchAll(/\S+/gu)).filter(([token]) => /[ء-غف-ي]/u.test(token));
+}
+
 export function wordTrack(verse: Verse) {
   const times = verse.audio?.segments;
   if (!times?.length) return null;
 
-  // Standalone waqf and sajdah signs stay in the text but never take a word slot.
-  const words = Array.from(verse.arabic.matchAll(/\S+/gu)).filter(([token]) => /[ء-غف-ي]/u.test(token));
+  const words = arabicWords(verse.arabic);
   if (words.length !== times.length) return null;
   const arabic = splitAt(verse.arabic, words.slice(1).map((word) => word.index));
   const { transliteration, latinOffsets } = verse;

@@ -33,6 +33,8 @@ Setelah publikasi, periksa sumber halaman `/surah/112?dari=2&sampai=3`. Judulnya
 - Di ponsel, ketuk **Ulang dan jeda**. Coba **Tiap ayat** 2 kali, **Jeda meniru** 5 detik, dan **Semua** 1×. Setelah setiap bacaan qari, ayat ditandai kuning selama lima detik. Anak meniru dua kali sebelum berpindah ayat. Untuk satu ayat, pilih jumlah bacaan langsung pada tombol angka.
 - **Sesuai ayat** memberi waktu sepanjang rekaman ayat tersebut. **Tunggu saya** memberi anak waktu sampai **Lanjut** atau **Sudah** diketuk. Pada jeda otomatis, ketuk angka detik untuk menahan atau melanjutkan hitung mundur. Setelan latihan berlaku selama halaman surah itu terbuka.
 - Sorotan kuning mengikuti suara qari dari kanan ke kiri pada tulisan Arab dan dari kiri ke kanan pada tulisan Latin. Buka **Bantuan baca dan arti** untuk mematikan **Sorot bacaan**. Pilih **Mode fokus** untuk mengikuti tulisan Arab saja.
+- **Pensil baca** aktif saat membuka surah. Arahkan kursor ke kata Arab atau ketuk dan geser jari untuk mengikuti bacaan. Garis hijau menandai kata Arab dan pasangan Latinnya tanpa mengubah posisi audio. Ketuk di luar ayat untuk menghapus tanda atau gunakan tombol bergambar pensil untuk menonaktifkannya.
+- Dengan papan ketik, tekan Tab sampai ke kelompok bacaan. Panah kiri bergerak ke kata berikutnya, panah kanan kembali. Home dan End memilih kata pertama dan terakhir dalam ayat. Esc menyembunyikan pensil.
 - `/hijaiyah` memuat 28 huruf dasar, Hamzah dan Lam-alif. Ketuk kartu untuk memperdengarkan nama huruf.
 - `/bermain` memuat tiga tebakan gambar per sesi dan pemutaran suku kata. `/bermain?jenis=huruf` membuka latihan bentuk dan nama huruf.
 
